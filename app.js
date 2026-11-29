@@ -298,6 +298,63 @@ function ranglistenWerte() {
   const gelernt = FRAGEN.filter(f => fortschritt.karten[f.id]).length;
   return { sicher, gelernt, prozent: FRAGEN.length ? Math.round(sicher / FRAGEN.length * 100) : 0 };
 }
+// ---- Tagesziel (freiwillig, nur wer es selbst einschaltet) ------------
+// Lernzeit wird je Gerät gespeichert: fortschritt.lernzeit[geraet][JJJJ-MM-TT] = Sekunden
+const GERAET = (() => {
+  try {
+    let g = localStorage.getItem('tbw-geraet');
+    if (!g) { g = Math.random().toString(36).slice(2, 10); localStorage.setItem('tbw-geraet', g); }
+    return g;
+  } catch (e) { return 'geraet'; }
+})();
+let letzteAktivitaet = 0;
+function zielMinuten() { return fortschritt.ziel && fortschritt.ziel.min > 0 ? fortschritt.ziel.min : 0; }
+function lernMinutenHeute() {
+  const tag = isoLokal(heute());
+  let sek = 0;
+  for (const tage of Object.values(fortschritt.lernzeit || {})) sek += tage[tag] || 0;
+  return Math.floor(sek / 60);
+}
+// Zeit seit der letzten Antwort zählt als Lernzeit (höchstens 3 Minuten je Frage, damit Pausen nicht mitzählen)
+function zaehleLernzeit() {
+  const jetzt = Date.now();
+  if (letzteAktivitaet) {
+    const sek = Math.min((jetzt - letzteAktivitaet) / 1000, 180);
+    const tag = isoLokal(heute());
+    fortschritt.lernzeit = fortschritt.lernzeit || {};
+    const meine = fortschritt.lernzeit[GERAET] = fortschritt.lernzeit[GERAET] || {};
+    meine[tag] = Math.round((meine[tag] || 0) + sek);
+    // nur die letzten 14 Tage behalten
+    const grenze = isoLokal(plusTage(-14));
+    for (const t of Object.keys(meine)) if (t < grenze) delete meine[t];
+  }
+  letzteAktivitaet = jetzt;
+}
+function setzeZiel(min) {
+  fortschritt.ziel = { min, t: Date.now() };
+  speichereFortschritt();
+}
+function zielBereich() {
+  const ziel = zielMinuten();
+  if (!ziel) return '';
+  const min = lernMinutenHeute();
+  const fertig = min >= ziel;
+  return `<section class="pruefung tagesziel ${fertig ? 'geschafft' : 'offen'}">
+    <p class="ziel-titel">${fertig ? '✅ Tagesziel geschafft!' : '⏰ Erinnerung: Heute schon gelernt?'}</p>
+    <p class="stats">${min} von ${ziel} Minuten heute gelernt${fertig ? ' – stark! 💪' : ` – noch ${ziel - min} Minuten.`}</p>
+    <div class="balken"><span style="width:${Math.min(100, Math.round(min / ziel * 100))}%"></span></div>
+  </section>`;
+}
+function zielEinstellung() {
+  const ziel = zielMinuten();
+  const knopf = (m, text) => `<button class="seg ${ziel === m ? 'aktiv' : ''}" data-aktion="ziel" data-wert="${m}" aria-pressed="${ziel === m}">${text}</button>`;
+  return `<h2 class="abschnitt">🎯 Tägliches Lernziel</h2>
+    <p class="stats">Wenn du ein Ziel einstellst, erinnert dich die Startseite jeden Tag daran, bis du es geschafft hast. Gilt nur für dein Konto.</p>
+    <div class="segmente vier" role="group" aria-label="Tägliches Lernziel">
+      ${knopf(0, 'Aus')}${knopf(20, '20 Min.')}${knopf(30, '30 Min.')}${knopf(45, '45 Min.')}
+    </div>`;
+}
+
 function bewerte(id, gewusst) {
   const alt = fortschritt.karten[id] ? fortschritt.karten[id].box : -1;
   const neu = gewusst ? Math.min(Math.max(alt, 0) + 1, INTERVALLE.length - 1) : 0;
@@ -339,7 +396,7 @@ function lernKnoepfe(liste, daten) {
 
 function zeigeStart() {
   ansicht = zeigeStart;
-  let html = `<section class="pruefung">
+  let html = zielBereich() + `<section class="pruefung">
     <h2 class="abschnitt">Was möchtest du lernen?</h2>
     ${filterLeiste()}
   </section>`;
@@ -483,6 +540,7 @@ function starteSitzung(liste, zurueck) {
     richtig: 0, falsch: 0, nochmal: new Set(),
     aufgedeckt: false, gewaehlt: null, optionen: null,
   };
+  letzteAktivitaet = Date.now();
   zeigeKarte();
 }
 
@@ -564,6 +622,7 @@ function naechste(gewusst) {
   const s = sitzung;
   const id = s.warteschlange[s.pos];
   Vorlesen.stopp();
+  zaehleLernzeit();
   bewerte(id, gewusst);
   if (gewusst) s.richtig++;
   else {
@@ -605,7 +664,8 @@ function zeigeKonto(meldung) {
         <button data-aktion="sync-jetzt">Jetzt synchronisieren</button>
         <button data-aktion="rangliste">🏆 Zur Rangliste</button>
         <button data-aktion="abmelden">Abmelden</button>
-      </div>`;
+      </div>
+      ${zielEinstellung()}`;
   } else {
     const neu = kontoModus === 'neu';
     inhalt = `<p>${neu
@@ -686,6 +746,7 @@ document.addEventListener('click', e => {
     }
     case 'start': sitzung = null; zeigeStart(); break;
     case 'fach': zeigeFach(d.fach); break;
+    case 'ziel': setzeZiel(Number(d.wert)); if (ansicht) ansicht(); break;
     case 'filter':
       filter[d.gruppe] = d.wert; speichereFilter();
       if (ansicht) ansicht();

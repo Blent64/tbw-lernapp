@@ -96,6 +96,10 @@ button:disabled { opacity: .45; cursor: default; }
 .balken { display: block; height: 6px; border-radius: 3px; overflow: hidden; background: var(--rand); }
 .balken > span { display: block; height: 100%; background: var(--gut); }
 .balken.gross { height: 8px; margin: 8px 0 16px; }
+.tagesziel.offen { border: 2px solid var(--badge-text); background: var(--badge); }
+.tagesziel.geschafft { border: 2px solid var(--gut); background: var(--gut-bg); }
+.tagesziel .ziel-titel { font-weight: 700; font-size: 1.1rem; margin: 0 0 4px; }
+.tagesziel .stats { margin: 0 0 10px; }
 
 h1 { font-size: 1.5rem; margin: 8px 0 4px; }
 .stats { margin: 0 0 16px; color: var(--leise); }

@@ -31,7 +31,21 @@ const Sync = (() => {
         if (!karten[id] || (e.t || 0) > (karten[id].t || 0)) karten[id] = e;
       }
     }
-    return { karten, reset };
+    // Tagesziel: die zuletzt geänderte Einstellung gilt
+    const za = a.ziel || {}, zb = b.ziel || {};
+    const ziel = (za.t || 0) >= (zb.t || 0) ? a.ziel : b.ziel;
+    // Lernzeit: je Gerät und Tag zählt der größere Wert
+    const lernzeit = {};
+    for (const quelle of [a.lernzeit || {}, b.lernzeit || {}]) {
+      for (const [geraet, tage] of Object.entries(quelle)) {
+        lernzeit[geraet] = lernzeit[geraet] || {};
+        for (const [tag, sek] of Object.entries(tage)) lernzeit[geraet][tag] = Math.max(lernzeit[geraet][tag] || 0, sek);
+      }
+    }
+    const erg = { karten, reset };
+    if (ziel) erg.ziel = ziel;
+    if (Object.keys(lernzeit).length) erg.lernzeit = lernzeit;
+    return erg;
   }
 
   function setzeStatus(s) { status = s; aktualisiereKopf(); }
