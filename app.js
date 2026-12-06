@@ -296,7 +296,16 @@ function quoteText(s) { return `${s.beantwortet} % beantwortet · davon ${s.sich
 function ranglistenWerte() {
   const sicher = FRAGEN.filter(f => box(f) >= 1).length;
   const gelernt = FRAGEN.filter(f => fortschritt.karten[f.id]).length;
-  return { sicher, gelernt, prozent: FRAGEN.length ? Math.round(sicher / FRAGEN.length * 100) : 0 };
+  // Aufschlüsselung für die Rangliste: je Fach und Frageart [beantwortet, zuletzt richtig]
+  const details = {};
+  for (const f of FRAGEN) {
+    const p = fortschritt.karten[f.id];
+    if (!p) continue;
+    const fach = details[f.fach] = details[f.fach] || {};
+    const z = fach[f.typ] = fach[f.typ] || [0, 0];
+    z[0]++; if (p.box >= 1) z[1]++;
+  }
+  return { sicher, gelernt, prozent: FRAGEN.length ? Math.round(sicher / FRAGEN.length * 100) : 0, details };
 }
 // ---- Tagesziel (freiwillig, nur wer es selbst einschaltet) ------------
 // Lernzeit wird je Gerät gespeichert: fortschritt.lernzeit[geraet][JJJJ-MM-TT] = Sekunden
@@ -400,6 +409,17 @@ function zeigeStart() {
     <h2 class="abschnitt">Was möchtest du lernen?</h2>
     ${filterLeiste()}
   </section>`;
+  const qb = statistik(FRAGEN);
+  html += `<section class="pruefung querbeet">
+    <h2 class="abschnitt">🎲 Querbeet – alle Fächer &amp; Fragearten</h2>
+    <p class="stats klein">Karteikarten, Multiple Choice und Fachbegriffe aus allen Fächern bunt gemischt (die Auswahl oben gilt hier nicht). Noch nie gestellte Fragen kommen zuerst.</p>
+    <div class="knoepfe">
+      <button class="primaer" data-aktion="lerne" data-querbeet="1" data-modus="faellig" data-anzahl="25" ${qb.faellig ? '' : 'disabled'}>25 Fragen querbeet</button>
+      <button data-aktion="lerne" data-querbeet="1" data-modus="faellig" ${qb.faellig ? '' : 'disabled'}>Alle fälligen (${qb.faellig})</button>
+      <button data-aktion="lerne" data-querbeet="1" data-modus="fehler" ${qb.fehler ? '' : 'disabled'}>🔁 Alle Fehler (${qb.fehler})</button>
+      <button data-aktion="lerne" data-querbeet="1" data-modus="alle">Alles üben (${qb.gesamt})</button>
+    </div>
+  </section>`;
   for (const p of PRUEFUNGEN) {
     const t = tageBis(p.datum);
     const liste = FRAGEN.filter(f => p.faecher.includes(f.fach) && passtFilter(f));
@@ -488,6 +508,30 @@ function zeigeFach(fach) {
 }
 
 // ---- Rangliste --------------------------------------------------------
+const ARTNAMEN = { karte: '🗂 Karten', mc: '✅ MC', begriff: '🔤 Begriffe' };
+const FACHKURZ = { vwl: 'VWL', rewe: 'ReWe', fi: 'FI', mpa: 'MPA', pm: 'PM', uf: 'UF', iuk: 'IuK' };
+function rangDetails(r) {
+  const d = r.details;
+  if (!d || !Object.keys(d).length) {
+    return `<p class="stats klein">${r.gelernt} Fragen beantwortet · ${r.sicher} richtig · ${r.gelernt - r.sicher} falsch.<br>Die Aufschlüsselung je Fach erscheint, sobald diese Person die App in der neuen Version geöffnet hat.</p>`;
+  }
+  const zeile = (titel, b, ri, klasse) => `<tr class="${klasse}"><td>${titel}</td><td>${b}</td><td class="ok">${ri}</td><td class="nok">${b - ri}</td></tr>`;
+  let rows = '';
+  for (const fach of Object.keys(FAECHER)) {
+    const arten = d[fach];
+    if (!arten) continue;
+    let b = 0, ri = 0;
+    for (const [bb, rr] of Object.values(arten)) { b += bb; ri += rr; }
+    rows += zeile(`<strong title="${esc(FAECHER[fach])}">${FACHKURZ[fach] || esc(FAECHER[fach])}</strong>`, b, ri, 'fach');
+    for (const typ of ['karte', 'mc', 'begriff']) if (arten[typ]) rows += zeile(ARTNAMEN[typ], arten[typ][0], arten[typ][1], 'art');
+  }
+  return `<table class="detail-tabelle">
+    <thead><tr><th></th><th>Beantw.</th><th>✓ Richtig</th><th>✗ Falsch</th></tr></thead>
+    <tbody>${rows}${zeile('<strong>Gesamt</strong>', r.gelernt, r.sicher, 'summe')}</tbody>
+  </table>
+  <p class="stats klein">Richtig/Falsch = wie die Frage beim letzten Mal beantwortet wurde.</p>`;
+}
+
 async function zeigeRangliste(meldung) {
   const meine = ansicht = () => zeigeRangliste();
   const kopf = `<button class="zurueck" data-aktion="start">← Übersicht</button><h1>🏆 Rangliste</h1>`;
@@ -503,8 +547,9 @@ async function zeigeRangliste(meldung) {
   }
   const ich = Sync.nutzer.id;
   const zeilen = (data || []).map((r, i) => `<tr class="${r.user_id === ich ? 'ich' : ''}">
-      <td>${i + 1}.</td><td>${esc(r.name)}</td><td>${pz(r.gelernt, FRAGEN.length)} %</td><td>${pz(r.sicher, r.gelernt)} %</td>
-    </tr>`).join('');
+      <td>${i + 1}.</td><td><button class="link-name" data-aktion="rang-details" data-nr="${i}" aria-expanded="false">${esc(r.name)} ▸</button></td><td>${pz(r.gelernt, FRAGEN.length)} %</td><td>${pz(r.sicher, r.gelernt)} %</td>
+    </tr>
+    <tr class="rang-details" id="rang-details-${i}" hidden><td colspan="4">${rangDetails(r)}</td></tr>`).join('');
   const eintrag = Sync.ranglisteEintrag;
   const teilnahme = eintrag
     ? `<p>Du bist dabei als <strong>${esc(eintrag.name)}</strong>.</p>
@@ -523,20 +568,29 @@ async function zeigeRangliste(meldung) {
     ${zeilen ? `<div class="tabelle-rahmen"><table class="rangliste">
       <thead><tr><th>#</th><th>Name</th><th>Beantwortet</th><th>Davon sicher</th></tr></thead>
       <tbody>${zeilen}</tbody></table></div>
+      <p class="stats klein">👆 Tippe auf einen Namen, um die Zahlen je Fach zu sehen.</p>
       <p class="stats klein">Beantwortet = Anteil aller ${FRAGEN.length} Fragen der App, die schon mindestens einmal beantwortet wurden (egal ob richtig oder falsch). Davon sicher = Anteil der beantworteten Fragen, die beim letzten Mal richtig beantwortet wurden (falsch beantwortet = zählt wieder nicht).</p>`
     : '<p class="leer">Noch niemand in der Rangliste. Sei die erste Person!</p>'}
     <section class="pruefung">${teilnahme}
-      <p class="stats klein">Sichtbar für alle angemeldeten Nutzer: nur Spitzname und die Zahlen oben. Keine E-Mail, keine einzelnen Antworten.</p>
+      <p class="stats klein">Sichtbar für alle angemeldeten Nutzer: nur Spitzname und die Zahlen oben (auch je Fach und Frageart). Keine E-Mail, keine einzelnen Antworten.</p>
     </section>`);
 }
 
 // ---- Lernsitzung ------------------------------------------------------
 let sitzung = null;
 
+// Noch nie beantwortete Fragen kommen zuerst (gemischt), danach die schon bekannten (gemischt)
+function reihenfolge(liste) {
+  const neu = liste.filter(f => !fortschritt.karten[f.id]).map(f => f.id);
+  const bekannt = liste.filter(f => fortschritt.karten[f.id]).map(f => f.id);
+  return [...mische(neu), ...mische(bekannt)];
+}
+
 function starteSitzung(liste, zurueck) {
   if (!liste.length) return;
   sitzung = {
-    zurueck, warteschlange: mische(liste.map(f => f.id)), pos: 0,
+    zurueck, warteschlange: reihenfolge(liste), pos: 0,
+    verlauf: [], blick: 0, // die zuletzt beantworteten Fragen zum Zurückblättern
     richtig: 0, falsch: 0, nochmal: new Set(),
     aufgedeckt: false, gewaehlt: null, optionen: null,
   };
@@ -544,9 +598,43 @@ function starteSitzung(liste, zurueck) {
   zeigeKarte();
 }
 
+// Rückblick: eine der letzten (bis zu 3) beantworteten Fragen noch einmal ansehen – ohne neue Bewertung
+const MAX_ZURUECK = 3;
+function zurueckMoeglich(s) { return Math.min(MAX_ZURUECK, s.verlauf.length); }
+function zeigeRueckblick() {
+  const s = sitzung;
+  const v = s.verlauf[s.verlauf.length - s.blick];
+  const f = FRAGEN.find(x => x.id === v.id);
+  let inhalt;
+  if (f.typ === 'mc') {
+    inhalt = `<div class="optionen">${v.optionen.map((o, i) =>
+      `<button class="option ${o.richtig ? 'richtig' : (i === v.gewaehlt ? 'falsch' : '')}" disabled>${esc(o.text)}</button>`).join('')}</div>
+      ${f.erklaerung ? `<div class="antwort">${Vorlesen.knopf(f.id)}${esc(f.erklaerung)}</div>` : ''}`;
+  } else {
+    inhalt = `${v.eingabe ? `<details><summary>Deine Antwort</summary><p>${esc(v.eingabe)}</p></details>` : ''}
+      <div class="antwort">${Vorlesen.knopf(f.id)}<strong>Musterlösung</strong><br>${esc(f.antwort)}</div>`;
+  }
+  const weiterZurueck = s.blick < zurueckMoeglich(s);
+  zeige(`<div class="sitzung-kopf">
+      <button class="zurueck" data-aktion="abbrechen">← Beenden</button>
+      <span>Rückblick ${s.blick} von ${zurueckMoeglich(s)}</span>
+    </div>
+    <article class="karte rueckblick">
+      <div class="karte-meta">${esc(FAECHER[f.fach])}${f.thema ? ' · ' + esc(f.thema) : ''}
+        <span class="badge ${v.gewusst ? 'gut' : 'schlecht'}">${v.gewusst ? '✓ Gewusst' : '✗ Nicht gewusst'}</span></div>
+      <h2 class="frage ${f.typ === 'begriff' ? 'begriff' : ''}">${esc(f.frage)}</h2>
+      ${inhalt}
+      <div class="rueck-knoepfe">
+        ${weiterZurueck ? '<button data-aktion="rueck">↩ Noch eine zurück</button>' : ''}
+        <button class="primaer" data-aktion="rueck-vor">${s.blick > 1 ? 'Eine vor →' : 'Zur aktuellen Frage →'}</button>
+      </div>
+    </article>`);
+}
+
 function zeigeKarte() {
   const s = sitzung;
-  if (s.pos >= s.warteschlange.length) return zeigeEnde();
+  if (s.blick > 0) return zeigeRueckblick();
+  if (s.beendet || s.pos >= s.warteschlange.length) return zeigeEnde();
   const f = FRAGEN.find(x => x.id === s.warteschlange[s.pos]);
   if (filter.erklaer === 'einfach') holeEinfach(f); // schon vorab laden, damit sie beim Aufdecken bereit ist
   let inhalt;
@@ -607,6 +695,7 @@ function zeigeKarte() {
   ].join('');
   zeige(`<div class="sitzung-kopf">
       <button class="zurueck" data-aktion="abbrechen">← Beenden</button>
+      ${zurueckMoeglich(s) ? '<button class="zurueck" data-aktion="rueck" title="Die letzten Fragen noch einmal ansehen">↩ Vorherige</button>' : ''}
       <span>${s.pos + 1} / ${s.warteschlange.length}</span>
     </div>
     <div class="balken gross"><span style="width:${Math.round(s.pos / s.warteschlange.length * 100)}%"></span></div>
@@ -624,6 +713,8 @@ function naechste(gewusst) {
   Vorlesen.stopp();
   zaehleLernzeit();
   bewerte(id, gewusst);
+  s.verlauf.push({ id, gewusst, optionen: s.optionen, gewaehlt: s.gewaehlt, eingabe: s.eingabe || '' });
+  if (s.verlauf.length > MAX_ZURUECK) s.verlauf.shift();
   if (gewusst) s.richtig++;
   else {
     s.falsch++;
@@ -639,12 +730,43 @@ function naechste(gewusst) {
   zeigeKarte();
 }
 
+// Aufmunternde Worte zum Abschluss – je nach Ergebnis
+const LOB = {
+  super: [
+    'Stark! Du hast richtig was drauf – so kann die Prüfung kommen. 💪',
+    'Wow, das sitzt! Dein Fleiß zahlt sich sichtbar aus. 🌟',
+    'Hervorragend! Mit dieser Leistung bist du auf einem sehr guten Weg. 🏆',
+    'Klasse gemacht! Du kannst richtig stolz auf dich sein. 👏',
+  ],
+  gut: [
+    'Gut gemacht! Der größte Teil sitzt schon – der Rest kommt mit der Wiederholung. 👍',
+    'Starke Runde! Jede Frage bringt dich der Prüfung ein Stück näher. 🚀',
+    'Weiter so! Du merkst bestimmt selbst, wie viel du schon weißt. 😊',
+    'Prima! Dranbleiben lohnt sich – das zeigt dein Ergebnis. ✨',
+  ],
+  ueben: [
+    'Gut, dass du drangeblieben bist! Genau beim Üben der schweren Fragen lernst du am meisten. 🌱',
+    'Fehler sind die besten Lehrer – beim nächsten Mal sitzt schon mehr. 💡',
+    'Respekt fürs Durchziehen! Jede Wiederholung macht dich sicherer. 💪',
+    'Nicht aufgeben – Lernen ist ein Marathon, und du bist mitten im Rennen. 🏃',
+  ],
+};
+function lobText(richtig, falsch) {
+  const quote = richtig / Math.max(1, richtig + falsch);
+  const topf = quote >= 0.85 ? LOB.super : quote >= 0.6 ? LOB.gut : LOB.ueben;
+  return topf[Math.floor(Math.random() * topf.length)];
+}
+
 function zeigeEnde() {
   const s = sitzung;
+  s.beendet = true;
+  if (!s.lob) s.lob = lobText(s.richtig, s.falsch);
   zeige(`<article class="karte ende">
-    <h1>Geschafft! 🎉</h1>
+    <h1>${s.pos >= s.warteschlange.length ? "Geschafft! 🎉" : "Training beendet 🎉"}</h1>
     <p><span class="zahl">${s.richtig}</span> richtig · <span class="zahl">${s.falsch}</span> falsch</p>
+    <p class="lob">${s.lob}</p>
     <p class="leer">Nicht gewusste Fragen findest du unter „Fehler wiederholen“. Sichere kommen erst in ein paar Tagen wieder.</p>
+    ${zurueckMoeglich(s) ? '<button data-aktion="rueck">↩ Letzte Fragen nochmal ansehen</button>' : ''}
     <button class="primaer breit" data-aktion="abbrechen">Zurück</button>
   </article>`);
 }
@@ -752,6 +874,15 @@ document.addEventListener('click', e => {
       if (ansicht) ansicht();
       break;
     case 'lerne': {
+      if (d.querbeet) {
+        // Querbeet: alle Fächer und alle Fragearten, unabhängig von der Auswahl oben
+        let liste = FRAGEN.slice();
+        if (d.modus === 'faellig') liste = liste.filter(istFaellig);
+        if (d.modus === 'fehler') liste = liste.filter(istFehler);
+        if (d.anzahl) { const ids = new Set(reihenfolge(liste).slice(0, Number(d.anzahl))); liste = liste.filter(f => ids.has(f.id)); }
+        starteSitzung(liste, zeigeStart);
+        break;
+      }
       // Grundmenge: ein Fach oder alle Fächer einer Prüfung, jeweils passend zur Auswahl
       const p = d.pruefung ? PRUEFUNGEN.find(x => x.name === d.pruefung) : null;
       let liste = (p ? FRAGEN.filter(f => p.faecher.includes(f.fach)) : fragenVon(d.fach)).filter(passtFilter);
@@ -793,12 +924,29 @@ document.addEventListener('click', e => {
       zeigeKarte();
       break;
     case 'weiter': naechste(sitzung.letzteRichtig); break;
-    case 'abbrechen': { const z = sitzung.zurueck; sitzung = null; z(); break; }
+    case 'rueck':
+      if (sitzung.blick < zurueckMoeglich(sitzung)) sitzung.blick++;
+      zeigeKarte(); window.scrollTo(0, 0);
+      break;
+    case 'rueck-vor': sitzung.blick = Math.max(0, sitzung.blick - 1); zeigeKarte(); window.scrollTo(0, 0); break;
+    case 'abbrechen': {
+      // Wer mittendrin beendet, sieht zuerst noch die Zusammenfassung mit ein paar netten Worten
+      if (!sitzung.beendet && sitzung.richtig + sitzung.falsch > 0) { sitzung.beendet = true; sitzung.blick = 0; zeigeEnde(); window.scrollTo(0, 0); break; }
+      const z = sitzung.zurueck; sitzung = null; z(); break;
+    }
     case 'konto': sitzung = null; zeigeKonto(); break;
     case 'konto-modus': kontoModus = kontoModus === 'neu' ? 'anmelden' : 'neu'; zeigeKonto(); break;
     case 'sync-jetzt': Sync.abgleichen().then(() => zeigeKonto()); break;
     case 'abmelden': Sync.abmelden(); break;
     case 'rangliste': sitzung = null; zeigeRangliste(); break;
+    case 'rang-details': {
+      const zeile = document.getElementById('rang-details-' + d.nr);
+      if (!zeile) break;
+      zeile.hidden = !zeile.hidden;
+      b.setAttribute('aria-expanded', String(!zeile.hidden));
+      b.textContent = b.textContent.replace(/[▸▾]$/, zeile.hidden ? '▸' : '▾');
+      break;
+    }
     case 'rangliste-verlassen':
       if (confirm('Wirklich aus der Rangliste austreten? Dein Eintrag wird gelöscht, dein Lernfortschritt bleibt.')) {
         Sync.ranglisteVerlassen().then(fehler => zeigeRangliste(fehler ? 'Das hat nicht geklappt: ' + fehler.message : ''));

@@ -66,13 +66,24 @@ const Sync = (() => {
     const { data, error } = await client.from('rangliste').select('name').eq('user_id', nutzer.id).maybeSingle();
     eintrag = error ? undefined : data;
   }
+  // Spalte "details" (Aufschlüsselung je Fach) gibt es erst, wenn sie in Supabase angelegt wurde.
+  // Bis dahin wird ohne sie gespeichert, damit die Rangliste weiter funktioniert.
+  let mitDetails = true;
   function ranglistenDaten() {
-    return Object.assign({ aktualisiert: new Date().toISOString() }, ranglistenWerte());
+    const d = Object.assign({ aktualisiert: new Date().toISOString() }, ranglistenWerte());
+    if (!mitDetails) delete d.details;
+    return d;
+  }
+  const fehltDetails = e => e && /details/i.test(e.message || '');
+  async function ranglisteSchreiben(baue) {
+    let { error } = await baue(ranglistenDaten());
+    if (fehltDetails(error) && mitDetails) { mitDetails = false; ({ error } = await baue(ranglistenDaten())); }
+    return error;
   }
   async function ranglisteSpeichern(name) {
     if (!name || name.length < 2) return { message: 'Der Spitzname braucht mindestens 2 Zeichen.' };
-    const { error } = await client.from('rangliste')
-      .upsert(Object.assign({ user_id: nutzer.id, name: name.slice(0, 20) }, ranglistenDaten()));
+    const error = await ranglisteSchreiben(daten => client.from('rangliste')
+      .upsert(Object.assign({ user_id: nutzer.id, name: name.slice(0, 20) }, daten)));
     if (!error) eintrag = { name: name.slice(0, 20) };
     return error;
   }
@@ -82,8 +93,14 @@ const Sync = (() => {
     return error;
   }
   async function ranglisteLaden() {
-    return client.from('rangliste').select('user_id,name,sicher,gelernt,prozent')
+    const lade = spalten => client.from('rangliste').select(spalten)
       .order('gelernt', { ascending: false }).order('sicher', { ascending: false });
+    if (mitDetails) {
+      const erg = await lade('user_id,name,sicher,gelernt,prozent,details');
+      if (!fehltDetails(erg.error)) return erg;
+      mitDetails = false;
+    }
+    return lade('user_id,name,sicher,gelernt,prozent');
   }
 
   async function abgleichen() {
@@ -104,7 +121,7 @@ const Sync = (() => {
         : 'Zuletzt synchronisiert um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr');
       // Wer in der Rangliste ist, bekommt dort seine aktuellen Zahlen
       if (eintrag === undefined) await ladeEintrag();
-      if (eintrag) await client.from('rangliste').update(ranglistenDaten()).eq('user_id', nutzer.id);
+      if (eintrag) await ranglisteSchreiben(daten => client.from('rangliste').update(daten).eq('user_id', nutzer.id));
     } catch (e) {
       setzeStatus('Offline – wird später synchronisiert');
     } finally {

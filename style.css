@@ -124,3 +124,28 @@ h1 { font-size: 1.5rem; margin: 8px 0 4px; }
 .ende { text-align: center; }
 .ende .zahl { font-size: 2rem; font-weight: 800; }
 .fuss { text-align: center; font-size: .9rem; color: var(--leise); }
+
+/* Rangliste: Aufschlüsselung je Person */
+.link-name { border: 0; background: none; padding: 0; color: var(--akzent); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.rangliste tr.rang-details > td { background: var(--bg); padding: 8px; }
+.rangliste .detail-tabelle { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.rangliste .detail-tabelle th, .rangliste .detail-tabelle td { padding: 4px 6px; border-bottom: 1px solid var(--rand); text-align: right; background: none; font-weight: normal; }
+.rangliste .detail-tabelle th:first-child, .rangliste .detail-tabelle td:first-child { text-align: left; }
+.rangliste .detail-tabelle tr.fach td { font-weight: 600; padding-top: 8px; }
+.rangliste .detail-tabelle tr.art td { color: var(--leise); }
+.rangliste .detail-tabelle tr.art td:first-child { padding-left: 18px; }
+.rangliste .detail-tabelle tr.summe td { font-weight: 700; border-top: 2px solid var(--rand); border-bottom: 0; }
+.detail-tabelle .ok { color: var(--gut); }
+.detail-tabelle .nok { color: var(--schlecht); }
+
+/* Zurückblättern */
+.sitzung-kopf { gap: 8px; }
+.karte.rueckblick { border-style: dashed; }
+.badge.gut { background: var(--gut-bg); color: var(--gut); }
+.badge.schlecht { background: var(--schlecht-bg); color: var(--schlecht); }
+.rueck-knoepfe { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; margin-top: 16px; }
+
+/* Abschluss */
+.karte.ende .lob { font-size: 1.1rem; font-weight: 600; color: var(--gut); margin: 12px 0; }
+.rangliste tr.rang-details > td { padding: 6px 4px; }
+.rangliste .detail-tabelle th, .rangliste .detail-tabelle td { padding: 4px 4px; white-space: nowrap; }
