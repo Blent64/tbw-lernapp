@@ -37,7 +37,7 @@ function speichereFortschritt() {
 let fortschritt = ladeFortschritt();
 
 // Auswahl: Lernform (Karteikarten / Multiple Choice) und Inhalt (Theorie / Rechnen)
-let filter = { form: 'alle', art: 'alle', eingabe: 'an', erklaer: 'fach' };
+let filter = { form: 'alle', art: 'alle', eingabe: 'an', erklaer: 'fach', querbeet: 'alle' };
 try { filter = Object.assign(filter, JSON.parse(localStorage.getItem(FILTER_KEY)) || {}); } catch (e) { /* egal */ }
 function speichereFilter() { try { localStorage.setItem(FILTER_KEY, JSON.stringify(filter)); } catch (e) { /* egal */ } }
 
@@ -409,10 +409,16 @@ function zeigeStart() {
     <h2 class="abschnitt">Was möchtest du lernen?</h2>
     ${filterLeiste()}
   </section>`;
-  const qb = statistik(FRAGEN);
+  const qbForm = f => filter.querbeet === 'alle' || f.typ === filter.querbeet;
+  const qb = statistik(FRAGEN.filter(qbForm));
+  const qseg = (wert, text) =>
+    `<button class="seg ${filter.querbeet === wert ? 'aktiv' : ''}" data-aktion="filter" data-gruppe="querbeet" data-wert="${wert}" aria-pressed="${filter.querbeet === wert}">${text}</button>`;
   html += `<section class="pruefung querbeet">
     <h2 class="abschnitt">🎲 Querbeet – alle Fächer &amp; Fragearten</h2>
-    <p class="stats klein">Karteikarten, Multiple Choice und Fachbegriffe aus allen Fächern bunt gemischt (die Auswahl oben gilt hier nicht). Noch nie gestellte Fragen kommen zuerst.</p>
+    <p class="stats klein">Fragen aus allen Fächern bunt gemischt – wähle hier, welche Art (unabhängig von der Auswahl oben). Noch nie gestellte Fragen kommen zuerst.</p>
+    <div class="filter"><div class="segmente vier" role="group" aria-label="Querbeet-Lernform">
+      ${qseg('karte', '🗂 Karteikarten')}${qseg('mc', '✅ Multiple Choice')}${qseg('begriff', '🔤 Fachbegriffe')}${qseg('alle', 'Alles')}
+    </div></div>
     <div class="knoepfe">
       <button class="primaer" data-aktion="lerne" data-querbeet="1" data-modus="faellig" data-anzahl="25" ${qb.faellig ? '' : 'disabled'}>25 Fragen querbeet</button>
       <button data-aktion="lerne" data-querbeet="1" data-modus="faellig" ${qb.faellig ? '' : 'disabled'}>Alle fälligen (${qb.faellig})</button>
@@ -896,12 +902,12 @@ document.addEventListener('click', e => {
     case 'ziel': setzeZiel(Number(d.wert)); if (ansicht) ansicht(); break;
     case 'filter':
       filter[d.gruppe] = d.wert; speichereFilter();
-      if (ansicht) ansicht();
+      { const y = window.scrollY; if (ansicht) ansicht(); window.scrollTo(0, y); }
       break;
     case 'lerne': {
       if (d.querbeet) {
         // Querbeet: alle Fächer und alle Fragearten, unabhängig von der Auswahl oben
-        let liste = FRAGEN.slice();
+        let liste = FRAGEN.filter(f => filter.querbeet === 'alle' || f.typ === filter.querbeet);
         if (d.modus === 'faellig') liste = liste.filter(istFaellig);
         if (d.modus === 'fehler') liste = liste.filter(istFehler);
         if (d.anzahl) { const ids = new Set(reihenfolge(liste).slice(0, Number(d.anzahl))); liste = liste.filter(f => ids.has(f.id)); }
