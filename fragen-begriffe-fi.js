@@ -10,7 +10,7 @@ FRAGEN.push(...begriffe('fi', [
   ['Rentabilität', 'Gesamtkapitalrentabilität', 'GKR = (Gewinn + Fremdkapitalzinsen) ÷ Gesamtkapital × 100; unabhängig von der Finanzierungsstruktur. Liegt sie unter dem Fremdkapitalzins, arbeitet das Unternehmen ineffizient.'],
   ['Rentabilität', 'Umsatzrentabilität', 'Jahresergebnis (oder EBT) ÷ Umsatzerlöse × 100.'],
   ['Rentabilität', 'Return on Investment (ROI)', 'ROI = Umsatzrentabilität × Kapitalumschlag (Umsatz ÷ Gesamtkapital). Spitze des DuPont-Kennzahlensystems.'],
-  ['Prüfungsaufgabe', 'DuPont-Kennzahlensystem', 'Baumstruktur mit dem ROI an der Spitze; die Äste zerlegen Gewinn, Umsatz und Gesamtkapital bis auf einzelne Positionen. Stärke: zeigt Wechselwirkungen, Daten aus dem Jahresabschluss. Schwäche: vergangenheitsbezogen, rein monetär, Liquidität und Risiko fehlen. Ergänzung: Balanced Scorecard.'],
+  ['Praxisfall', 'DuPont-Kennzahlensystem', 'Baumstruktur mit dem ROI an der Spitze; die Äste zerlegen Gewinn, Umsatz und Gesamtkapital bis auf einzelne Positionen. Stärke: zeigt Wechselwirkungen, Daten aus dem Jahresabschluss. Schwäche: vergangenheitsbezogen, rein monetär, Liquidität und Risiko fehlen. Ergänzung: Balanced Scorecard.'],
   ['Unabhängigkeit', 'Covenants', 'Vertragliche Nebenabreden im Kreditvertrag, z. B. eine Mindest-Eigenkapitalquote. Werden sie verletzt, kann die Bank kündigen oder nachverhandeln; sie schränken die Unabhängigkeit ein.'],
 
   // Wo. 06 Teil 2

@@ -634,6 +634,7 @@ function zeigeRueckblick() {
 function zeigeKarte() {
   const s = sitzung;
   if (s.blick > 0) return zeigeRueckblick();
+  if (s.zwischenlob) return zeigeZwischenlob();
   if (s.beendet || s.pos >= s.warteschlange.length) return zeigeEnde();
   const f = FRAGEN.find(x => x.id === s.warteschlange[s.pos]);
   if (filter.erklaer === 'einfach') holeEinfach(f); // schon vorab laden, damit sie beim Aufdecken bereit ist
@@ -726,6 +727,9 @@ function naechste(gewusst) {
       s.warteschlange.splice(stelle, 0, id);
     }
   }
+  // Alle 25 beantworteten Fragen gibt es einen kleinen Motivationsschub
+  const anzahl = s.richtig + s.falsch;
+  if (anzahl % ZWISCHENLOB_ALLE === 0 && s.pos + 1 < s.warteschlange.length) s.zwischenlob = anzahl;
   s.pos++; s.aufgedeckt = false; s.gewaehlt = null; s.optionen = null; s.eingabe = ''; s.pruefung = null; s.ki = null; s.kiLaeuft = false;
   zeigeKarte();
 }
@@ -755,6 +759,27 @@ function lobText(richtig, falsch) {
   const quote = richtig / Math.max(1, richtig + falsch);
   const topf = quote >= 0.85 ? LOB.super : quote >= 0.6 ? LOB.gut : LOB.ueben;
   return topf[Math.floor(Math.random() * topf.length)];
+}
+
+const ZWISCHENLOB_ALLE = 25;
+function zeigeZwischenlob() {
+  const s = sitzung;
+  const a = s.zwischenlob;
+  // Ergebnis der letzten 25 Fragen
+  const vorher = s.blockStart || { richtig: 0, falsch: 0 };
+  const r = s.richtig - vorher.richtig, f = s.falsch - vorher.falsch;
+  if (!s.zwischenText) s.zwischenText = lobText(r, f);
+  zeige(`<div class="sitzung-kopf">
+      <button class="zurueck" data-aktion="abbrechen">← Beenden</button>
+      <span>${s.pos} / ${s.warteschlange.length}</span>
+    </div>
+    <article class="karte ende zwischenlob">
+      <h1>🎉 ${a} Fragen geschafft!</h1>
+      <p>Bei den letzten ${r + f}: <span class="zahl">${r}</span> richtig · <span class="zahl">${f}</span> falsch</p>
+      <p class="lob">${s.zwischenText}</p>
+      <p class="leer">Noch ${s.warteschlange.length - s.pos} Fragen in dieser Runde. Kurz durchatmen – und weiter geht's!</p>
+      <button class="primaer breit" data-aktion="zwischenlob-weiter">Weiter geht's →</button>
+    </article>`);
 }
 
 function zeigeEnde() {
@@ -924,6 +949,11 @@ document.addEventListener('click', e => {
       zeigeKarte();
       break;
     case 'weiter': naechste(sitzung.letzteRichtig); break;
+    case 'zwischenlob-weiter':
+      sitzung.zwischenlob = 0; sitzung.zwischenText = '';
+      sitzung.blockStart = { richtig: sitzung.richtig, falsch: sitzung.falsch };
+      zeigeKarte(); window.scrollTo(0, 0);
+      break;
     case 'rueck':
       if (sitzung.blick < zurueckMoeglich(sitzung)) sitzung.blick++;
       zeigeKarte(); window.scrollTo(0, 0);
@@ -931,7 +961,7 @@ document.addEventListener('click', e => {
     case 'rueck-vor': sitzung.blick = Math.max(0, sitzung.blick - 1); zeigeKarte(); window.scrollTo(0, 0); break;
     case 'abbrechen': {
       // Wer mittendrin beendet, sieht zuerst noch die Zusammenfassung mit ein paar netten Worten
-      if (!sitzung.beendet && sitzung.richtig + sitzung.falsch > 0) { sitzung.beendet = true; sitzung.blick = 0; zeigeEnde(); window.scrollTo(0, 0); break; }
+      if (!sitzung.beendet && sitzung.richtig + sitzung.falsch > 0) { sitzung.beendet = true; sitzung.blick = 0; sitzung.zwischenlob = 0; zeigeEnde(); window.scrollTo(0, 0); break; }
       const z = sitzung.zurueck; sitzung = null; z(); break;
     }
     case 'konto': sitzung = null; zeigeKonto(); break;

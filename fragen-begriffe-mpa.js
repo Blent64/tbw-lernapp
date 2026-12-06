@@ -5,7 +5,7 @@ FRAGEN.push(...begriffe('mpa', [
   ['Produktlebenszyklus', 'Reifephase', 'Umsatzwachstum verlangsamt sich, Umsatz bleibt hoch, Gewinn erreicht seinen Höhepunkt. Ziel: Position verteidigen, z. B. mit Produktpflege und neuem Design.'],
   ['Produktlebenszyklus', 'Sättigungsphase', 'Umsatz beginnt zu sinken, Markt weitgehend ausgeschöpft, Gewinn geht zurück, Konkurrenzdruck steigt. Maßnahmen: Preisnachlässe, Sonderaktionen, Service.'],
   ['Produktlebenszyklus', 'Relaunch', 'Überarbeitung und Neueinführung eines Produkts (neue Eigenschaften, Design), um den Lebenszyklus zu verlängern.'],
-  ['Beschaffung', 'Single Sourcing', 'Bezug eines Teils von nur einem Lieferanten; laut Prüfungslösung sinnvoll in der Einführungsphase, um geringe Mengen für Rabatte zu bündeln.'],
+  ['Beschaffung', 'Single Sourcing', 'Bezug eines Teils von nur einem Lieferanten; sinnvoll z. B. in der Einführungsphase, um geringe Mengen für Rabatte zu bündeln.'],
   ['Beschaffung', 'Multiple Sourcing', 'Bezug von mehreren Lieferanten; sinnvoll in der Wachstumsphase gegen Lieferengpässe und für Wettbewerb um Qualität und Preis.'],
   ['Vertragspolitik', 'Vertragspolitik', 'Entscheidungen über Vertragsart (Kauf-, Werk-, Dienst-, Mietvertrag), Vertragsform (Rahmen-, Abruf-, Sukzessivliefer-, Konsignationslagervertrag) und Vertragsbindung (lang-, kurzfristig, Spot).'],
   ['Vertragsentstehung', 'Willenserklärung', 'Äußerung eines Rechtsfolgewillens. Ein Vertrag entsteht durch zwei übereinstimmende Willenserklärungen: Antrag und Annahme.'],
