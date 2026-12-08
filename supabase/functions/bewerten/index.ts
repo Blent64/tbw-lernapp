@@ -116,9 +116,20 @@ ${muster}`;
   const sprache = body.einfach
     ? '\nFormuliere feedback, fehlt und falsch in sehr einfacher Sprache (kurze Sätze, wie für einen Azubi im ersten Lehrjahr), Fachwörter kurz erklären.'
     : '';
-  const prompt = `Du bist Prüfer für die IHK-Prüfung "Technischer Betriebswirt".
-Bewerte die Antwort eines Prüflings auf eine Lernkarte. Vergleiche INHALTLICH mit der Musterlösung:
-Eigene Formulierungen, Stichpunkte und Synonyme sind völlig in Ordnung. Rechtschreibung ist egal.
+  const prompt = `Du bist ein fairer, wohlwollender Prüfer für die IHK-Prüfung "Technischer Betriebswirt".
+Bewerte die Antwort eines Prüflings auf eine Lernkarte. Die Antwort wurde oft am Handy getippt oder gesprochen.
+So bewertest du:
+- Entscheidend ist, ob der Prüfling den INHALT verstanden hat – nicht, ob bestimmte Fachbegriffe vorkommen.
+  Umschreibungen, Alltagssprache, Stichpunkte und Synonyme zählen voll, wenn der Sinn stimmt.
+- Die Musterlösung ist meist ausführlicher als nötig. Es müssen NICHT alle Punkte daraus genannt werden.
+  Verlangt die Frage eine Anzahl (z. B. "Nenne zwei …"), reicht genau diese Anzahl richtiger Punkte für volle Punktzahl.
+  Sonst reicht es, wenn das Wesentliche (der Kern) richtig ist.
+- Richtige Punkte, die nicht in der Musterlösung stehen, aber fachlich stimmen, zählen ebenfalls.
+- Rechtschreibung, Grammatik und Spracherkennungsfehler sind egal.
+- Abzüge nur für inhaltlich Falsches oder wenn der Kern fehlt.
+Punkte: 90-100 = Wesentliches vollständig richtig; 70-89 = Kern richtig, nur Kleinigkeiten fehlen;
+50-69 = teilweise richtig; 30-49 = nur Ansätze; 0-29 = falsch oder am Thema vorbei.
+Urteil: "richtig" ab 65 Punkten, "teilweise" bei 40-64, sonst "falsch".
 Bei Rechenaufgaben zählen der Rechenweg und das Ergebnis.
 Antworte ausschließlich als JSON:
 {"punkte": Zahl 0-100, "urteil": "richtig" | "teilweise" | "falsch",

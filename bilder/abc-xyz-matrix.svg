@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 330" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<rect width="380" height="330" fill="#fff"/>
+<text x="10" y="20" font-size="14" font-weight="700" fill="#1c2430">ABC-XYZ-Matrix – passende Beschaffung</text>
+<text x="225" y="42" font-size="10" fill="#5d6b7c" text-anchor="middle">Wertanteil am Verbrauch →</text>
+<text x="132" y="60" font-size="12" font-weight="700" fill="#1c2430" text-anchor="middle">A (hoch)</text>
+<text x="227" y="60" font-size="12" font-weight="700" fill="#1c2430" text-anchor="middle">B (mittel)</text>
+<text x="322" y="60" font-size="12" font-weight="700" fill="#1c2430" text-anchor="middle">C (gering)</text>
+<text transform="translate(14 230) rotate(-90)" font-size="10" fill="#5d6b7c">Verbrauch / Vorhersage →</text>
+<g font-size="12" font-weight="700" fill="#1c2430" text-anchor="middle">
+<text x="58" y="100">X</text><text x="58" y="112" font-size="8.5" font-weight="400" fill="#5d6b7c">konstant</text>
+<text x="58" y="182">Y</text><text x="58" y="194" font-size="8.5" font-weight="400" fill="#5d6b7c">schwankend</text>
+<text x="58" y="264">Z</text><text x="58" y="276" font-size="8.5" font-weight="400" fill="#5d6b7c">unregelmäßig</text>
+</g>
+<g stroke="#ffffff" stroke-width="3">
+<rect x="85" y="66" width="95" height="82" fill="#cfe0f5"/><rect x="180" y="66" width="95" height="82" fill="#e3edf8"/><rect x="275" y="66" width="95" height="82" fill="#f1f5fb"/>
+<rect x="85" y="148" width="95" height="82" fill="#fde9cf"/><rect x="180" y="148" width="95" height="82" fill="#fef2e1"/><rect x="275" y="148" width="95" height="82" fill="#fff8ef"/>
+<rect x="85" y="230" width="95" height="82" fill="#fbdcd8"/><rect x="180" y="230" width="95" height="82" fill="#fde9e6"/><rect x="275" y="230" width="95" height="82" fill="#fef4f2"/>
+</g>
+<g font-size="9.5" fill="#1c2430">
+<text x="91" y="82" font-weight="700">AX</text><text x="91" y="96">Just-in-time,</text><text x="91" y="108">exakte Planung,</text><text x="91" y="120">geringer Bestand</text>
+<text x="186" y="82" font-weight="700">BX</text><text x="186" y="96">regelmäßig,</text><text x="186" y="108">automatisch</text><text x="186" y="120">disponieren</text>
+<text x="281" y="82" font-weight="700">CX</text><text x="281" y="96">Vorrat, große</text><text x="281" y="108">Mengen, kosten-</text><text x="281" y="120">optimale Menge</text>
+<text x="91" y="164" font-weight="700">AY</text><text x="91" y="178">Planung mit</text><text x="91" y="190">Sicherheitsbestand,</text><text x="91" y="202">Rahmenvertrag</text>
+<text x="186" y="164" font-weight="700">BY</text><text x="186" y="178">bedarfsgerecht</text><text x="186" y="190">mit Puffer</text>
+<text x="281" y="164" font-weight="700">CY</text><text x="281" y="178">vereinfacht,</text><text x="281" y="190">pauschal</text>
+<text x="91" y="246" font-weight="700">AZ</text><text x="91" y="260">Einzelbeschaffung</text><text x="91" y="272">bei Bedarf,</text><text x="91" y="284">Konsignationslager</text>
+<text x="186" y="246" font-weight="700">BZ</text><text x="186" y="260">auf Abruf,</text><text x="186" y="272">niedrige Priorität</text>
+<text x="281" y="246" font-weight="700">CZ</text><text x="281" y="260">keine Lagerung,</text><text x="281" y="272">Rahmenvertrag</text><text x="281" y="284">mit Abruf</text>
+</g>
+</svg>

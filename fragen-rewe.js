@@ -543,7 +543,7 @@ FRAGEN.push(
     antwort: 'Das Ergebnis vor Zinsen und Steuern ist international gebräuchlich. Es misst die operative Ertragskraft des Unternehmens – unabhängig von Finanzierung und Steuern – und ist deshalb für eine positive Kreditentscheidung wichtig.' },
   { id: 'rewe-ja-19', fach: 'rewe', thema: 'Praxisfall', typ: 'karte', art: 'rechnen',
     frage: 'Anlagevermögen 5.500.000 + 3.100.000 + 1.205.000 €, Gesamtvermögen 12.500.000 €. Flüssige Mittel 180.000 €, kurzfristiges FK 275.000 + 445.000 + 1.058.625 + 2.168.750 + 60.000 €. Eigenkapital 1.500.000 + 375.000 + 900.000 + 686.300 + 1.031.200 €. Anlagenintensität, Liquidität 1. Grades und EK-Quote?',
-    antwort: 'Anlagenintensität = 9.805.000 ÷ 12.500.000 × 100 = 78,44 % → vergleichsweise hohes Anlagevermögen: hohe Fixkosten, Anpassungsschwierigkeiten bei strukturellen Änderungen.\nLiquidität 1. Grades = 180.000 ÷ 4.007.375 × 100 = 4,49 % → angestrebt sind laut Lösung 20–40 % (ohne passiven RAP: 4,56 %).\nEK-Quote = 4.492.500 ÷ 12.500.000 × 100 = 35,94 % → gut.' },
+    antwort: 'Anlagenintensität = 9.805.000 ÷ 12.500.000 × 100 = 78,44 % → vergleichsweise hohes Anlagevermögen: hohe Fixkosten, Anpassungsschwierigkeiten bei strukturellen Änderungen.\nLiquidität 1. Grades = 180.000 ÷ 4.007.375 × 100 = 4,49 % → angestrebt sind 20–40 % (ohne passiven RAP: 4,56 %).\nEK-Quote = 4.492.500 ÷ 12.500.000 × 100 = 35,94 % → gut.' },
   { id: 'rewe-ja-20', fach: 'rewe', thema: 'Rechnungsabgrenzung', typ: 'mc',
     frage: 'Eine Ausgabe liegt VOR dem Abschlussstichtag, der Aufwand betrifft die Zeit NACH dem Stichtag. Das ist ein …',
     optionen: ['transitorischer Posten', 'antizipativer Posten', 'Rückstellung', 'außerordentlicher Aufwand'],

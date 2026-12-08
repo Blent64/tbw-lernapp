@@ -87,4 +87,11 @@ FRAGEN.push(...begriffe('fi', [
   ['Factoring', 'Offenes und verdecktes Factoring', 'Offen: Kunden werden informiert, Abtretungsvermerk auf Rechnungen, Factor übernimmt meist Mahnwesen. Verdeckt: keine Mitteilung, kein Vermerk.'],
   ['Forfaitierung', 'Forfaitierung', 'Einmaliger Verkauf einer großen, mittel- bis langfristigen (meist Export-)Forderung; der Forfaiteur übernimmt das volle Ausfallrisiko ohne Regress.'],
   ['ABS', 'Asset-Backed Securities (ABS)', 'Forderungen werden an eine Zweckgesellschaft (SPV) verkauft, die daraus Wertpapiere für den Kapitalmarkt macht; das Unternehmen erhält sofort Liquidität.'],
+  ['Statische Investitionsrechnung', 'Kostenvergleichsrechnung', 'Vergleicht die durchschnittlichen Kosten pro Periode (oder pro Stück) mehrerer Alternativen; gewählt wird die günstigste. Erlöse bleiben unberücksichtigt.'],
+  ['Statische Investitionsrechnung', 'Gewinnvergleichsrechnung', 'Vergleicht den durchschnittlichen Gewinn pro Periode: G = x × p − Kf − x × kv. Absolut vorteilhaft bei G > 0.'],
+  ['Statische Investitionsrechnung', 'Kritische Menge', 'Menge, bei der zwei Alternativen gleich hohe Gesamtkosten haben: (Kf2 − Kf1) ÷ (kv1 − kv2). Darunter ist die Alternative mit geringeren Fixkosten günstiger.'],
+  ['Statische Investitionsrechnung', 'Kalkulatorische Abschreibung', '(Anschaffungswert − Restwert) ÷ Nutzungsdauer; verteilt den Wertverlust gleichmäßig.'],
+  ['Statische Investitionsrechnung', 'Kalkulatorische Zinsen', '(Anschaffungswert + Restwert) ÷ 2 × Zinssatz; Verzinsung des durchschnittlich gebundenen Kapitals.'],
+  ['Statische Investitionsrechnung', 'Durchschnittlicher Kapitaleinsatz', 'Abnutzbares Anlagevermögen mit (AW + RW) ÷ 2, nicht abnutzbares Anlagevermögen und Umlaufvermögen in voller Höhe.'],
+  ['Statische Investitionsrechnung', 'Zeitblindheit', 'Schwäche der statischen Verfahren: Der Zeitpunkt von Zahlungen und der Zinseszins bleiben unberücksichtigt.'],
 ]));

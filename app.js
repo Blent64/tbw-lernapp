@@ -1,5 +1,30 @@
 'use strict';
 
+// ---- Rechenaufgaben, die einen Taschenrechner brauchen, werden ausgeblendet ----
+// (Die App wird vor allem unterwegs am Handy genutzt.) Behalten werden nur Rechnungen,
+// die man gut im Kopf lösen kann. Die Aufgaben bleiben in den Dateien und lassen sich hier wieder freigeben.
+const KOPFRECHNEN = new Set([
+  'fi-fp-07', 'fi-fp-08', 'fi-fr-03', 'fi-fr-04', 'fi-fr-07', 'fi-fm-08', 'fi-ir-04',
+  'mpa-mc-69',
+  'rewe-db-02', 'rewe-ks-06', 'rewe-kvr-02', 'rewe-bi-08', 'rewe-bi-12', 'rewe-pk-06', 'rewe-in-05',
+  'vwl-vgr-06', 'vwl-vgr-13', 'vwl-kmp-03', 'vwl-rf-27', 'vwl-re-01', 'vwl-re-02', 'vwl-re-03', 'vwl-re-05',
+  'vwl-re-06', 'vwl-re-07', 'vwl-re-08', 'vwl-re-10', 'vwl-re-11', 'vwl-re-12', 'vwl-re-13', 'vwl-re-14', 'vwl-re-15',
+]);
+for (let i = FRAGEN.length - 1; i >= 0; i--) {
+  if (FRAGEN[i].art === 'rechnen' && !KOPFRECHNEN.has(FRAGEN[i].id)) FRAGEN.splice(i, 1);
+}
+
+// Schaubilder automatisch zu passenden Themen in der Lösung zeigen
+const THEMENBILDER = {
+  "mpa|Incoterms": "bilder/incoterms.svg",
+  "mpa|Produktlebenszyklus": "bilder/produktlebenszyklus.svg",
+  "mpa|ABC-/XYZ-Analyse": "bilder/abc-xyz-matrix.svg",
+};
+for (const f of FRAGEN) {
+  const b = THEMENBILDER[f.fach + "|" + f.thema];
+  if (b && !f.antwortBild && f.bild !== b) f.antwortBild = b;
+}
+
 // ---- Einstellungen ----------------------------------------------------
 const PRUEFUNGEN = [
   { name: 'Teil 1', datum: '2027-02-24', faecher: ['vwl', 'rewe', 'fi', 'mpa'] },
@@ -101,14 +126,29 @@ function pruefeAntwort(eingabe, antwort) {
   const treffer = begriffe.map(b => Object.assign({}, b, {
     ok: /^\d/.test(b.stamm)
       ? meine.includes(b.n)
-      : meine.some(w => w.startsWith(b.stamm) || (w.length >= 5 && b.n.includes(w))),
+      : meine.some(w => w.startsWith(b.stamm.slice(0, 5)) || (w.length >= 5 && b.n.includes(w))),
   }));
   const gefunden = treffer.filter(t => t.ok).length;
-  const prozent = treffer.length ? Math.round(gefunden / treffer.length * 100) : 0;
-  const stufe = prozent >= 50 ? 'gut' : prozent >= 25 ? 'mittel' : 'schwach';
-  const titel = { gut: '👍 Sieht gut aus', mittel: '🤏 Teilweise richtig', schwach: '✗ Da fehlt noch viel' }[stufe];
+  // Großzügig: Wer gut 40 % der Schlüsselbegriffe trifft, hat meist den Kern – das gibt die volle Punktzahl
+  const noetig = Math.max(2, Math.ceil(treffer.length * 0.4));
+  const prozent = treffer.length ? Math.min(100, Math.round(gefunden / noetig * 100)) : 0;
+  const stufe = prozent >= 65 ? 'gut' : prozent >= 40 ? 'mittel' : 'schwach';
+  const titel = { gut: '👍 Sieht gut aus', mittel: '🤏 Teilweise richtig', schwach: '✗ Da fehlt noch einiges' }[stufe];
   return { treffer, gefunden, gesamt: treffer.length, prozent, stufe, titel, vorschlag: stufe === 'gut' };
 }
+
+// Notenschlüssel der IHK (100-Punkte-Skala)
+function ihkNote(p) {
+  if (p >= 92) return { note: 1, text: 'sehr gut' };
+  if (p >= 81) return { note: 2, text: 'gut' };
+  if (p >= 67) return { note: 3, text: 'befriedigend' };
+  if (p >= 50) return { note: 4, text: 'ausreichend' };
+  if (p >= 30) return { note: 5, text: 'mangelhaft' };
+  return { note: 6, text: 'ungenügend' };
+}
+function noteText(p) { const n = ihkNote(p); return `<span class="note note-${n.note}">${p} % · Note ${n.note} (${n.text})</span>`; }
+// Urteil der KI großzügig aus den Punkten ableiten (ab 65 % gilt die Antwort als richtig)
+function kiUrteil(k) { return k.punkte >= 65 ? 'richtig' : k.punkte >= 40 ? 'teilweise' : 'falsch'; }
 
 // ---- Spracheingabe (falls der Browser sie unterstützt) ----------------
 const Sprache = (() => {
@@ -237,6 +277,13 @@ function holeEinfach(f) {
     } else { einfachFehler[f.id] = r.fehler; einfachInfo[f.id] = r.info || ''; }
     if (sitzung && sitzung.warteschlange[sitzung.pos] === f.id) { const y = window.scrollY; zeigeKarte(); window.scrollTo(0, y); }
   });
+}
+// Schaubilder: f.bild erscheint bei der Frage, f.antwortBild zusammen mit der Lösung
+function bildHtml(src, titel) {
+  if (!src) return '';
+  return `<a class="schaubild" href="${escText(src)}" target="_blank" rel="noopener" title="Bild vergrößern">
+    <img src="${escText(src)}" alt="${escText(titel || 'Schaubild')}" loading="lazy">
+    <span>🔍 Zum Vergrößern antippen</span></a>`;
 }
 function einfachBlock(f) {
   if (filter.erklaer !== 'einfach') return '';
@@ -397,7 +444,9 @@ function lernKnoepfe(liste, daten) {
   const s = statistik(liste);
   if (!s.gesamt) return `<p class="leer">Für diese Auswahl gibt es hier noch keine Fragen.</p>`;
   return `<div class="knoepfe">
-    <button class="primaer" data-aktion="lerne" data-modus="faellig" ${daten} ${s.faellig ? '' : 'disabled'}>Fällige lernen (${s.faellig})</button>
+    ${s.faellig
+      ? `<button class="primaer" data-aktion="lerne" data-modus="faellig" ${daten}>Fällige lernen (${s.faellig})</button>`
+      : `<button class="primaer" data-aktion="lerne" data-modus="alle" ${daten}>🔄 0 fällig – trotzdem nochmal üben</button>`}
     <button data-aktion="lerne" data-modus="fehler" ${daten} ${s.fehler ? '' : 'disabled'}>🔁 Fehler wiederholen (${s.fehler})</button>
     <button data-aktion="lerne" data-modus="alle" ${daten}>Alle üben (${s.gesamt})</button>
   </div>`;
@@ -420,7 +469,7 @@ function zeigeStart() {
       ${qseg('karte', '🗂 Karteikarten')}${qseg('mc', '✅ Multiple Choice')}${qseg('begriff', '🔤 Fachbegriffe')}${qseg('alle', 'Alles')}
     </div></div>
     <div class="knoepfe">
-      <button class="primaer" data-aktion="lerne" data-querbeet="1" data-modus="faellig" data-anzahl="25" ${qb.faellig ? '' : 'disabled'}>25 Fragen querbeet</button>
+      <button class="primaer" data-aktion="lerne" data-querbeet="1" data-modus="${qb.faellig ? 'faellig' : 'alle'}" data-anzahl="25">${qb.faellig ? '25 Fragen querbeet' : '🔄 0 fällig – 25 Fragen nochmal üben'}</button>
       <button data-aktion="lerne" data-querbeet="1" data-modus="faellig" ${qb.faellig ? '' : 'disabled'}>Alle fälligen (${qb.faellig})</button>
       <button data-aktion="lerne" data-querbeet="1" data-modus="fehler" ${qb.fehler ? '' : 'disabled'}>🔁 Alle Fehler (${qb.fehler})</button>
       <button data-aktion="lerne" data-querbeet="1" data-modus="alle">Alles üben (${qb.gesamt})</button>
@@ -437,8 +486,9 @@ function zeigeStart() {
         <small>${formatDatum(p.datum)}</small>
       </div>
       <div class="fachliste">${p.faecher.map(fachKachel).join('')}</div>
-      ${s.faellig || s.fehler ? `<div class="knoepfe oben">
-        ${s.faellig ? `<button class="primaer" data-aktion="lerne" data-modus="faellig" data-pruefung="${p.name}">Alle fälligen aus ${p.name} (${s.faellig})</button>` : ''}
+      ${s.gesamt ? `<div class="knoepfe oben">
+        ${s.faellig ? `<button class="primaer" data-aktion="lerne" data-modus="faellig" data-pruefung="${p.name}">Alle fälligen aus ${p.name} (${s.faellig})</button>`
+          : `<button class="primaer" data-aktion="lerne" data-modus="alle" data-pruefung="${p.name}">🔄 0 fällig – ${p.name} trotzdem nochmal üben</button>`}
         ${s.fehler ? `<button data-aktion="lerne" data-modus="fehler" data-pruefung="${p.name}">🔁 Fehler aus ${p.name} wiederholen (${s.fehler})</button>` : ''}
       </div>` : ''}
     </section>`;
@@ -615,10 +665,10 @@ function zeigeRueckblick() {
   if (f.typ === 'mc') {
     inhalt = `<div class="optionen">${v.optionen.map((o, i) =>
       `<button class="option ${o.richtig ? 'richtig' : (i === v.gewaehlt ? 'falsch' : '')}" disabled>${esc(o.text)}</button>`).join('')}</div>
-      ${f.erklaerung ? `<div class="antwort">${Vorlesen.knopf(f.id)}${esc(f.erklaerung)}</div>` : ''}`;
+      ${f.erklaerung ? `<div class="antwort">${Vorlesen.knopf(f.id)}${esc(f.erklaerung)}</div>${bildHtml(f.antwortBild, f.frage)}` : ''}`;
   } else {
     inhalt = `${v.eingabe ? `<details><summary>Deine Antwort</summary><p>${esc(v.eingabe)}</p></details>` : ''}
-      <div class="antwort">${Vorlesen.knopf(f.id)}<strong>Musterlösung</strong><br>${esc(f.antwort)}</div>`;
+      <div class="antwort">${Vorlesen.knopf(f.id)}<strong>Musterlösung</strong><br>${esc(f.antwort)}</div>${bildHtml(f.antwortBild, f.frage)}`;
   }
   const weiterZurueck = s.blick < zurueckMoeglich(s);
   zeige(`<div class="sitzung-kopf">
@@ -629,6 +679,7 @@ function zeigeRueckblick() {
       <div class="karte-meta">${esc(FAECHER[f.fach])}${f.thema ? ' · ' + esc(f.thema) : ''}
         <span class="badge ${v.gewusst ? 'gut' : 'schlecht'}">${v.gewusst ? '✓ Gewusst' : '✗ Nicht gewusst'}</span></div>
       <h2 class="frage ${f.typ === 'begriff' ? 'begriff' : ''}">${esc(f.frage)}</h2>
+      ${bildHtml(f.bild, f.frage)}
       ${inhalt}
       <div class="rueck-knoepfe">
         ${weiterZurueck ? '<button data-aktion="rueck">↩ Noch eine zurück</button>' : ''}
@@ -653,7 +704,7 @@ function zeigeKarte() {
       if (beantwortet) kl = o.richtig ? 'richtig' : (i === s.gewaehlt ? 'falsch' : '');
       return `<button class="option ${kl}" data-aktion="waehle" data-i="${i}" ${beantwortet ? 'disabled' : ''}>${esc(o.text)}</button>`;
     }).join('')}</div>
-    ${beantwortet ? `${einfachBlock(f)}${f.erklaerung ? fachlich(f, `<div class="antwort">${Vorlesen.knopf(f.id)}${esc(f.erklaerung)}</div>`) : ''}
+    ${beantwortet ? `${einfachBlock(f)}${f.erklaerung ? fachlich(f, `<div class="antwort">${Vorlesen.knopf(f.id)}${esc(f.erklaerung)}</div>${bildHtml(f.antwortBild, f.frage)}`) : ''}
       <button class="primaer breit" data-aktion="weiter">Weiter</button>` : ''}`;
   } else if (s.aufgedeckt) {
     const p = s.pruefung;
@@ -661,13 +712,13 @@ function zeigeKarte() {
     const liste = (titel, a) => a && a.length ? `<p class="ki-liste"><strong>${titel}</strong><br>${a.map(x => '• ' + escText(x)).join('<br>')}</p>` : '';
     const ergebnis = s.kiLaeuft ? `<div class="pruefergebnis">🤖 Die KI prüft deine Antwort …</div>`
       : k ? `<div class="pruefergebnis ${k.urteil === 'richtig' ? 'gut' : k.urteil === 'teilweise' ? 'mittel' : 'schwach'}">
-        <strong>🤖 ${k.urteil === 'richtig' ? '👍 Richtig' : k.urteil === 'teilweise' ? '🤏 Teilweise richtig' : '✗ Noch nicht richtig'}</strong> – ${k.punkte} von 100 Punkten
+        <strong>🤖 ${k.urteil === 'richtig' ? '👍 Richtig' : k.urteil === 'teilweise' ? '🤏 Teilweise richtig' : '✗ Noch nicht richtig'}</strong><br>${noteText(k.punkte)}
         <p>${escText(k.feedback)}</p>
         ${liste('Es fehlt:', k.fehlt)}${liste('Nicht korrekt:', k.falsch)}
         <details><summary>Deine Antwort</summary><p>${esc(s.eingabe)}</p></details>
       </div>`
       : p ? `<div class="pruefergebnis ${p.stufe}">
-        <strong>${p.titel}</strong> – ${p.gefunden} von ${p.gesamt} Schlüsselbegriffen (${p.prozent} %)
+        <strong>${p.titel}</strong><br>${noteText(p.prozent)} <small>(${p.gefunden} von ${p.gesamt} Stichworten erkannt)</small>
         <div class="chips">${p.treffer.map(t => `<span class="chip ${t.ok ? 'ok' : 'fehlt'}">${t.ok ? '✓' : '✗'} ${escText(t.wort)}</span>`).join('')}</div>
         <details><summary>Deine Antwort</summary><p>${esc(s.eingabe)}</p></details>
       </div>` : '';
@@ -675,7 +726,7 @@ function zeigeKarte() {
     const vorschlagJa = (k || p) && gut, vorschlagNein = (k || p) && !gut;
     inhalt = `${ergebnis}
       ${einfachBlock(f)}
-      ${fachlich(f, `<div class="antwort">${Vorlesen.knopf(f.id)}<strong>Musterlösung</strong><br>${esc(f.antwort)}</div>`)}
+      ${fachlich(f, `<div class="antwort">${Vorlesen.knopf(f.id)}<strong>Musterlösung</strong><br>${esc(f.antwort)}</div>${bildHtml(f.antwortBild, f.frage)}`)}
       ${k ? '<p class="stats klein">Bewertet von KI (Google Gemini) – sie kann sich irren. Entscheide am Ende selbst.</p>'
         : p ? '<p class="stats klein">Die Prüfung vergleicht nur Schlüsselbegriffe – entscheide am Ende selbst ehrlich.</p>' : ''}
       <div class="bewertung">
@@ -710,6 +761,7 @@ function zeigeKarte() {
       <div class="karte-meta">${esc(FAECHER[f.fach])}${f.thema ? ' · ' + esc(f.thema) : ''}${marken}</div>
       ${f.typ === 'begriff' ? '<p class="begriff-hinweis">Erkläre in eigenen Worten:</p>' : ''}
       <h2 class="frage ${f.typ === 'begriff' ? 'begriff' : ''}">${esc(f.frage)}</h2>
+      ${bildHtml(f.bild, f.frage)}
       ${inhalt}
     </article>`);
 }
@@ -721,6 +773,9 @@ function naechste(gewusst) {
   zaehleLernzeit();
   bewerte(id, gewusst);
   s.verlauf.push({ id, gewusst, optionen: s.optionen, gewaehlt: s.gewaehlt, eingabe: s.eingabe || '' });
+  // Prozentwert selbst formulierter Antworten für die Note am Ende merken
+  const wert = s.ki ? s.ki.punkte : s.pruefung ? s.pruefung.prozent : null;
+  if (wert !== null) (s.noten = s.noten || []).push(wert);
   if (s.verlauf.length > MAX_ZURUECK) s.verlauf.shift();
   if (gewusst) s.richtig++;
   else {
@@ -796,6 +851,7 @@ function zeigeEnde() {
     <h1>${s.pos >= s.warteschlange.length ? "Geschafft! 🎉" : "Training beendet 🎉"}</h1>
     <p><span class="zahl">${s.richtig}</span> richtig · <span class="zahl">${s.falsch}</span> falsch</p>
     <p class="lob">${s.lob}</p>
+    ${s.noten && s.noten.length ? `<p class="notenschnitt">✍️ Deine selbst formulierten Antworten (${s.noten.length}): ${noteText(Math.round(s.noten.reduce((a, b) => a + b, 0) / s.noten.length))}</p>` : ''}
     <p class="leer">Nicht gewusste Fragen findest du unter „Fehler wiederholen“. Sichere kommen erst in ein paar Tagen wieder.</p>
     ${zurueckMoeglich(s) ? '<button data-aktion="rueck">↩ Letzte Fragen nochmal ansehen</button>' : ''}
     <button class="primaer breit" data-aktion="abbrechen">Zurück</button>
@@ -942,6 +998,7 @@ document.addEventListener('click', e => {
         Sync.kiBewerten(frageVon(f), f.antwort, text, filter.erklaer === 'einfach').then(ergebnis => {
           // Nur anzeigen, wenn noch dieselbe Karte offen ist
           if (sitzung !== s || s.warteschlange[s.pos] !== id || !s.aufgedeckt) return;
+          if (ergebnis) ergebnis.urteil = kiUrteil(ergebnis);
           s.kiLaeuft = false; s.ki = ergebnis;
           const y = window.scrollY; zeigeKarte(); window.scrollTo(0, y);
         });

@@ -149,3 +149,14 @@ h1 { font-size: 1.5rem; margin: 8px 0 4px; }
 .karte.ende .lob { font-size: 1.1rem; font-weight: 600; color: var(--gut); margin: 12px 0; }
 .rangliste tr.rang-details > td { padding: 6px 4px; }
 .rangliste .detail-tabelle th, .rangliste .detail-tabelle td { padding: 4px 4px; white-space: nowrap; }
+
+/* Schaubilder in Fragen und Antworten */
+.schaubild { display: block; margin: 12px 0; text-decoration: none; color: var(--leise); text-align: center; }
+.schaubild img { display: block; width: 100%; max-width: 640px; margin: 0 auto; height: auto; border-radius: 10px; border: 1px solid var(--rand); background: #fff; }
+.schaubild span { display: block; font-size: .75rem; margin-top: 4px; }
+
+/* Bewertung mit Note */
+.note { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: .9rem; background: var(--badge); color: var(--badge-text); }
+.note-1, .note-2 { background: var(--gut-bg); color: var(--gut); }
+.note-5, .note-6 { background: var(--schlecht-bg); color: var(--schlecht); }
+.notenschnitt { margin: 8px 0; }

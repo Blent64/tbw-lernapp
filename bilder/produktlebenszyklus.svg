@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 256" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<rect width="380" height="256" fill="#fff"/>
+<text x="10" y="20" font-size="14" font-weight="700" fill="#1c2430">Produktlebenszyklus</text>
+<line x1="40" y1="190" x2="360" y2="190" stroke="#1c2430" stroke-width="1"/>
+<line x1="40" y1="230" x2="360" y2="230" stroke="#1c2430" stroke-width="1.5"/><text x="340" y="224" font-size="10" fill="#5d6b7c">Zeit</text>
+<line x1="40" y1="230" x2="40" y2="34" stroke="#1c2430" stroke-width="1.5"/>
+<text x="44" y="186" font-size="9" fill="#5d6b7c">0</text>
+<g stroke="#c9d1db" stroke-dasharray="4 3"><line x1="100" y1="34" x2="100" y2="230"/><line x1="170" y1="34" x2="170" y2="230"/><line x1="240" y1="34" x2="240" y2="230"/><line x1="300" y1="34" x2="300" y2="230"/></g>
+<path d="M40,188 C70,186 85,175 100,160 S150,70 170,60 S220,40 240,42 S280,55 300,80 S340,150 360,175" fill="none" stroke="#1f5fa8" stroke-width="2.5"/>
+<path d="M40,190 C60,205 80,212 100,196 S140,130 170,105 S220,90 240,100 S280,140 300,165 S340,205 360,215" fill="none" stroke="#1e8a4c" stroke-width="2.5"/>
+<text x="296" y="58" font-size="10.5" fill="#1f5fa8" font-weight="600">Umsatz</text>
+<text x="195" y="120" font-size="10.5" fill="#1e8a4c" font-weight="600">Gewinn</text>
+<text x="70" y="222" font-size="9" fill="#c0392b" text-anchor="middle">Verlust</text>
+<g font-size="9.5" fill="#1c2430" text-anchor="middle">
+<text x="70" y="246">Einführung</text><text x="135" y="246">Wachstum</text><text x="205" y="246">Reife</text><text x="270" y="246">Sättigung</text><text x="330" y="246">Rückgang</text>
+</g>
+</svg>
