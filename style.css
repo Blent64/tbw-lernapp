@@ -168,3 +168,10 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: inherit; padding
 .fach-chips button.aktiv { background: var(--akzent); color: var(--akzent-text); font-weight: 600; }
 .ergebnisse td:nth-child(3), .ergebnisse th:nth-child(3) { text-align: left; }
 .rangliste .note { white-space: nowrap; }
+.matrix td, .matrix th { text-align: center !important; white-space: nowrap; padding: 8px 6px; }
+.matrix td:first-child, .matrix th:first-child { text-align: left !important; }
+.matrix small { color: var(--leise); font-size: .75rem; }
+.matrix td.leise { color: var(--leise); }
+.datei-knopf { display: block; text-align: center; cursor: pointer; padding: 12px 14px; border-radius: 10px; font-weight: 600; background: var(--akzent); color: var(--akzent-text); }
+.meldung.ok { background: var(--gut-bg); color: var(--gut); }
+@media (max-width: 560px) { .matrix td, .matrix th { padding: 8px 3px; font-size: .85rem; } .matrix small { font-size: .65rem; } }

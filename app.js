@@ -590,15 +590,20 @@ function rangDetails(r) {
 
 async function zeigeRangliste(meldung) {
   const meine = ansicht = () => zeigeRangliste();
-  const kopf = `<button class="zurueck" data-aktion="start">← Übersicht</button><h1>🏆 Rangliste</h1>
-    <p><button data-aktion="ergebnisse">📝 Prüfungsergebnisse der Gruppe ansehen</button></p>`;
+  const kopf = `<button class="zurueck" data-aktion="start">← Übersicht</button><h1>🏆 Rangliste</h1>`;
   if (!Sync.nutzer) {
     return zeige(`${kopf}<p>Melde dich an, um die Rangliste zu sehen und mitzumachen.</p>
       <button class="primaer breit" data-aktion="konto">Anmelden</button>`);
   }
   zeige(`${kopf}<p class="leer">Lade …</p>`);
-  const [{ data, error }] = await Promise.all([Sync.ranglisteLaden(), Sync.ladeEintrag()]);
+  const [{ data, error }, , erg] = await Promise.all([Sync.ranglisteLaden(), Sync.ladeEintrag(),
+    Promise.resolve().then(() => Sync.ergebnisseLaden()).catch(() => ({ error: true }))]);
   if (ansicht !== meine) return; // inzwischen woanders hingeklickt
+  const pruefBlock = erg && !erg.error ? `<section class="pruefung">
+      <h2>📝 Übungsprüfungen</h2>
+      ${erg.data && erg.data.length ? ergebnisMatrix(erg.data) : '<p class="leer">Noch keine Prüfungsergebnisse eingetragen.</p>'}
+      <button class="breit" data-aktion="ergebnisse">Alle Einzelergebnisse ansehen</button>
+    </section>` : '';
   if (error) {
     return zeige(`${kopf}<p class="meldung">Die Rangliste ist noch nicht eingerichtet oder gerade nicht erreichbar.</p>`);
   }
@@ -628,6 +633,7 @@ async function zeigeRangliste(meldung) {
       <p class="stats klein">👆 Tippe auf einen Namen, um die Zahlen je Fach zu sehen.</p>
       <p class="stats klein">Beantwortet = Anteil aller ${FRAGEN.length} Fragen der App, die schon mindestens einmal beantwortet wurden (egal ob richtig oder falsch). Davon sicher = Anteil der beantworteten Fragen, die beim letzten Mal richtig beantwortet wurden (falsch beantwortet = zählt wieder nicht).</p>`
     : '<p class="leer">Noch niemand in der Rangliste. Sei die erste Person!</p>'}
+    ${pruefBlock}
     <section class="pruefung">${teilnahme}
       <p class="stats klein">Sichtbar für alle angemeldeten Nutzer: nur Spitzname und die Zahlen oben (auch je Fach und Frageart). Keine E-Mail, keine einzelnen Antworten.</p>
     </section>`);
@@ -636,21 +642,91 @@ async function zeigeRangliste(meldung) {
 // ---- Prüfungsergebnisse (Übungsprüfungen der Gruppe, nur für Angemeldete) ----
 let ergebnisse = { daten: null, fach: 'alle', verwalter: false };
 
-function liesExcelText(text) {
+// Liest die Excel-Tabelle im Gruppen-Layout: je Person ein Block mit Zelle „Jahr“,
+// darüber der Name (z. B. „Lukas  Fach“), rechts daneben die Fächer, darunter die Prüfungen (F2017, H2024 …).
+// „Durchschnitt“, „Anzahl“ und leere Zellen werden ignoriert.
+function liesPruefungsTabelle(rows) {
+  const text = v => String(v === undefined || v === null ? '' : v).trim();
   const zeilen = [];
-  let ungueltig = 0;
-  text.split(/\r?\n/).forEach((roh, i) => {
-    if (!roh.trim()) return;
-    const z = (roh.includes('\t') ? roh.split('\t') : roh.split(';')).map(s => s.trim());
-    const [vorname, jahr, fach, p] = z;
-    const punkte = parseFloat(String(p || '').replace(',', '.'));
-    if (!vorname || !jahr || !fach || isNaN(punkte)) {
-      if (i > 0) ungueltig++; // erste Zeile ohne Zahl = Überschrift
-      return;
+  for (let r = 1; r < rows.length; r++) {
+    const zeile = rows[r] || [];
+    for (let c = 0; c < zeile.length; c++) {
+      if (text(zeile[c]).toLowerCase() !== 'jahr') continue;
+      const kopf = rows[r - 1] || [];
+      const name = text(kopf[c]).replace(/\s*fach\s*$/i, '').replace(/\s+/g, ' ').trim();
+      if (!name) continue;
+      const faecher = [];
+      for (let cc = c + 1; cc < kopf.length; cc++) {
+        const h = text(kopf[cc]);
+        if (!h || text(zeile[cc]).toLowerCase() === 'jahr') break;
+        faecher.push([cc, h]);
+      }
+      for (let rr = r + 1; rr < rows.length; rr++) {
+        const z = rows[rr] || [];
+        const jahr = text(z[c]).replace(/\s+/g, '').toUpperCase();
+        if (/^durchschnitt|^anzahl|^jahr/i.test(jahr)) break;
+        if (!/^[FH]\d{4}$/.test(jahr)) continue;
+        for (const [cc, fach] of faecher) {
+          const v = z[cc];
+          const punkte = typeof v === 'number' ? v : parseFloat(text(v).replace(',', '.'));
+          if (Number.isFinite(punkte)) zeilen.push({ vorname: name.slice(0, 40), jahr, fach: fach.slice(0, 60), punkte });
+        }
+      }
     }
-    zeilen.push({ vorname: vorname.slice(0, 40), jahr: jahr.slice(0, 20), fach: fach.slice(0, 60), punkte });
+  }
+  return zeilen;
+}
+
+// Excel-Leser (SheetJS) erst laden, wenn er gebraucht wird
+let excelLeser = null;
+function ladeExcelLeser() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!excelLeser) excelLeser = new Promise((ok, fehler) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    s.onload = () => ok(window.XLSX);
+    s.onerror = () => { excelLeser = null; fehler(new Error('Excel-Leser konnte nicht geladen werden (Internet?)')); };
+    document.head.appendChild(s);
   });
-  return { zeilen, ungueltig };
+  return excelLeser;
+}
+
+async function liesExcelDatei(datei) {
+  const XLSX = await ladeExcelLeser();
+  const mappe = XLSX.read(await datei.arrayBuffer(), { type: 'array' });
+  for (const name of mappe.SheetNames) {
+    const rows = XLSX.utils.sheet_to_json(mappe.Sheets[name], { header: 1, raw: true, defval: '' });
+    const zeilen = liesPruefungsTabelle(rows);
+    if (zeilen.length) return zeilen;
+  }
+  return [];
+}
+
+// Prüfungen chronologisch: Jahr, dann F (Frühjahr) vor H (Herbst)
+function pruefungsSchluessel(jahr) { return String(jahr).slice(1) + (String(jahr)[0] === 'H' ? '2' : '1'); }
+
+// Fächer in der Reihenfolge der Excel-Tabelle
+const FACH_REIHENFOLGE = ["VWL", "REWE", "FI", "MPA", "SA1", "SA2"];
+function fachRang(f) { const i = FACH_REIHENFOLGE.indexOf(String(f).toUpperCase()); return i < 0 ? 99 : i; }
+
+// Kompakte Übersicht Person × Fach (Ø Punkte und Anzahl) – für Rangliste und Ergebnisseite
+function ergebnisMatrix(daten) {
+  const faecher = [];
+  for (const r of daten) if (!faecher.includes(r.fach)) faecher.push(r.fach);
+  faecher.sort((a, b) => fachRang(a) - fachRang(b));
+  const personen = [...new Set(daten.map(r => r.vorname))];
+  if (!personen.length) return '';
+  const zelle = (name, fach) => {
+    const w = daten.filter(r => r.vorname === name && (fach === null || r.fach === fach)).map(r => r.punkte);
+    if (!w.length) return '<td class="leise">–</td>';
+    const avg = Math.round(w.reduce((a, b) => a + b, 0) / w.length);
+    return `<td><span class="note note-${ihkNote(avg).note}">${avg}</span><small> (${w.length})</small></td>`;
+  };
+  return `<div class="tabelle-rahmen"><table class="rangliste matrix">
+    <thead><tr><th>Name</th>${faecher.map(f => `<th>${esc(f)}</th>`).join('')}<th>Gesamt</th></tr></thead>
+    <tbody>${personen.map(p => `<tr><td>${esc(p)}</td>${faecher.map(f => zelle(p, f)).join('')}${zelle(p, null)}</tr>`).join('')}</tbody>
+  </table></div>
+  <p class="stats klein">Ø Punkte je Fach, in Klammern die Anzahl der Prüfungen. Farbe = Note nach IHK-Schlüssel (100 Punkte).</p>`;
 }
 
 function punkteText(p) {
@@ -671,11 +747,13 @@ async function zeigeErgebnisse(meldung, neuLaden = true) {
     const [{ data, error }, verwalter] = await Promise.all([Sync.ergebnisseLaden(), Sync.istVerwalter()]);
     if (ansicht !== meine) return;
     if (error) return zeige(`${kopf}<p class="meldung">Die Prüfungsergebnisse sind noch nicht eingerichtet oder gerade nicht erreichbar.</p>`);
-    ergebnisse.daten = data || [];
+    ergebnisse.daten = (data || []).sort((a, b) => pruefungsSchluessel(b.jahr).localeCompare(pruefungsSchluessel(a.jahr)));
     ergebnisse.verwalter = verwalter;
   }
   const alle = ergebnisse.daten;
-  const faecher = [...new Set(alle.map(r => r.fach))].sort();
+  const faecher = [];
+  for (const r of alle) if (!faecher.includes(r.fach)) faecher.push(r.fach);
+  faecher.sort((a, b) => fachRang(a) - fachRang(b));
   if (ergebnisse.fach !== 'alle' && !faecher.includes(ergebnisse.fach)) ergebnisse.fach = 'alle';
   const liste = ergebnisse.fach === 'alle' ? alle : alle.filter(r => r.fach === ergebnisse.fach);
 
@@ -683,20 +761,7 @@ async function zeigeErgebnisse(meldung, neuLaden = true) {
       ${['alle', ...faecher].map(f => `<button class="${ergebnisse.fach === f ? 'aktiv' : ''}" aria-pressed="${ergebnisse.fach === f}" data-aktion="erg-fach" data-fach="${esc(f)}">${f === 'alle' ? 'Alle Fächer' : esc(f)}</button>`).join('')}
     </div>` : '';
 
-  // Durchschnitt je Person
-  const proPerson = {};
-  for (const r of liste) {
-    if (typeof r.punkte !== 'number') continue;
-    (proPerson[r.vorname] = proPerson[r.vorname] || []).push(r.punkte);
-  }
-  const schnitt = Object.entries(proPerson)
-    .map(([name, w]) => ({ name, n: w.length, avg: Math.round(w.reduce((a, b) => a + b, 0) / w.length * 10) / 10 }))
-    .sort((a, b) => b.avg - a.avg);
-  const schnittTabelle = schnitt.length ? `<h2>Durchschnitt je Person${ergebnisse.fach === 'alle' ? '' : ' – ' + esc(ergebnisse.fach)}</h2>
-    <div class="tabelle-rahmen"><table class="rangliste">
-      <thead><tr><th>Name</th><th>Prüfungen</th><th>Ø Punkte</th></tr></thead>
-      <tbody>${schnitt.map(s => `<tr><td>${esc(s.name)}</td><td>${s.n}</td><td>${punkteText(s.avg)}</td></tr>`).join('')}</tbody>
-    </table></div>` : '';
+  const schnittTabelle = alle.length ? `<h2>Übersicht</h2>${ergebnisMatrix(alle)}` : '';
 
   const tabelle = liste.length ? `<h2>Alle Ergebnisse</h2>
     <div class="tabelle-rahmen"><table class="rangliste ergebnisse">
@@ -708,15 +773,14 @@ async function zeigeErgebnisse(meldung, neuLaden = true) {
 
   const verwaltung = ergebnisse.verwalter ? `<section class="pruefung">
       <h2>✏️ Ergebnisse aktualisieren (nur du)</h2>
-      <p class="stats klein">In Excel die Spalten <strong>Vorname, Prüfungsjahr, Fach, Punkte</strong> markieren (gern mit Überschrift), Strg+C, hier hineinklicken und Strg+V. Beim Speichern wird die bisherige Liste komplett durch die eingefügte ersetzt – füge also immer die ganze Tabelle ein.</p>
-      <form data-form="ergebnisse" class="formular">
-        <textarea name="text" rows="6" placeholder="Hier die Zeilen aus Excel einfügen" aria-label="Zeilen aus Excel" required></textarea>
-        <button class="primaer breit">Liste ersetzen und speichern</button>
-      </form>
+      <p class="stats klein">Änderungen machst du nur in deiner Excel-Tabelle. Danach hier die gespeicherte Datei auswählen – die App liest sie und ersetzt den bisherigen Stand.</p>
+      <label class="datei-knopf primaer breit">📂 Excel-Datei auswählen
+        <input type="file" id="excel-datei" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
+      </label>
     </section>` : '';
 
   zeige(`${kopf}
-    ${meldung ? `<p class="meldung">${esc(meldung)}</p>` : ''}
+    ${meldung ? `<p class="meldung${meldung.startsWith('✅') ? ' ok' : ''}">${esc(meldung)}</p>` : ''}
     ${filter}${schnittTabelle}${tabelle}${verwaltung}
     <p class="stats klein">🔒 Nur für angemeldete Mitglieder der App sichtbar, nicht öffentlich im Internet.</p>`);
 }
@@ -983,25 +1047,28 @@ function zeigeKonto(meldung) {
     ${inhalt}`);
 }
 
+// Excel-Datei mit den Prüfungsergebnissen einlesen (nur Verwalter)
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'excel-datei' || !e.target.files.length) return;
+  const datei = e.target.files[0];
+  e.target.value = '';
+  let zeilen;
+  try { zeilen = await liesExcelDatei(datei); }
+  catch (err) { return zeigeErgebnisse('Die Datei konnte nicht gelesen werden: ' + err.message, false); }
+  if (!zeilen.length) return zeigeErgebnisse('In der Datei wurden keine Ergebnisse gefunden. Erwartet wird je Person ein Block mit „Jahr“, den Fächern daneben und Prüfungen wie H2024.', false);
+  const proPerson = {};
+  for (const z of zeilen) proPerson[z.vorname] = (proPerson[z.vorname] || 0) + 1;
+  const uebersicht = Object.entries(proPerson).map(([n, a]) => `${n}: ${a}`).join(', ');
+  if (!confirm(`${zeilen.length} Ergebnisse gefunden (${uebersicht}).\nDer bisherige Stand in der App wird ersetzt. Speichern?`)) return;
+  const fehler = await Sync.ergebnisseErsetzen(zeilen);
+  zeigeErgebnisse(fehler ? 'Das hat nicht geklappt: ' + fehler.message : `✅ ${zeilen.length} Ergebnisse aus „${datei.name}“ übernommen.`);
+});
+
 document.addEventListener('submit', async e => {
   const form = e.target.closest('[data-form]');
   if (!form) return;
   e.preventDefault();
   form.querySelector('button').disabled = true;
-  if (form.dataset.form === 'ergebnisse') {
-    const { zeilen, ungueltig } = liesExcelText(form.text.value);
-    if (!zeilen.length) {
-      form.querySelector('button').disabled = false;
-      return zeigeErgebnisse('Keine gültigen Zeilen erkannt. Bitte die vier Spalten Vorname, Prüfungsjahr, Fach, Punkte aus Excel kopieren.', false);
-    }
-    if (!confirm(`${zeilen.length} Ergebnisse erkannt${ungueltig ? ` (${ungueltig} Zeilen übersprungen)` : ''}. Die bisherige Liste wird ersetzt. Speichern?`)) {
-      form.querySelector('button').disabled = false;
-      return;
-    }
-    const fehler = await Sync.ergebnisseErsetzen(zeilen);
-    return zeigeErgebnisse(fehler ? 'Das hat nicht geklappt: ' + fehler.message
-      : `✅ ${zeilen.length} Ergebnisse gespeichert${ungueltig ? `, ${ungueltig} Zeilen übersprungen` : ''}.`);
-  }
   if (form.dataset.form === 'rangliste') {
     const fehler = await Sync.ranglisteSpeichern(form.name.value.trim());
     return zeigeRangliste(fehler ? 'Das hat nicht geklappt: ' + fehler.message : '');
