@@ -774,15 +774,13 @@ async function zeigeErgebnisse(meldung, neuLaden = true) {
     <p class="stats klein">Note nach IHK-Schlüssel bei 100 möglichen Punkten (ab 92 = 1, ab 81 = 2, ab 67 = 3, ab 50 = 4, ab 30 = 5).</p>`
     : '<p class="leer">Noch keine Ergebnisse eingetragen.</p>';
 
-  const verwaltung = ergebnisse.verwalter ? `<section class="pruefung">
+  const verwaltung = !ergebnisse.verwalter ? ''
+    : excelLinkMoeglich ? `<section class="pruefung">
       <h2>✏️ Ergebnisse aktualisieren (nur du)</h2>
       <p class="stats klein">Änderungen machst du nur in deiner Excel-Tabelle – die App übernimmt sie.</p>
       ${excelLinkBlock()}
-      <p class="stats klein">Oder einmalig von Hand:</p>
-      <label class="datei-knopf breit">📂 Excel-Datei einmalig auswählen
-        <input type="file" id="excel-datei" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
-      </label>
-    </section>` : '';
+    </section>`
+    : '<p class="stats klein">✏️ Die Ergebnisse aktualisierst du an deinem PC (App in Chrome oder Edge öffnen, Excel-Datei verknüpfen).</p>';
 
   zeige(`${kopf}
     ${meldung ? `<p class="meldung${meldung.startsWith('✅') ? ' ok' : ''}">${esc(meldung)}</p>` : ''}
@@ -1156,23 +1154,6 @@ async function excelAktion(aktion) {
   const meldung = await excelAbgleich(true);
   zeigeErgebnisse(meldung || 'Die verknüpfte Datei enthält keine erkennbaren Ergebnisse.');
 }
-
-// Excel-Datei mit den Prüfungsergebnissen einlesen (nur Verwalter)
-document.addEventListener('change', async e => {
-  if (e.target.id !== 'excel-datei' || !e.target.files.length) return;
-  const datei = e.target.files[0];
-  e.target.value = '';
-  let zeilen;
-  try { zeilen = await liesExcelDatei(datei); }
-  catch (err) { return zeigeErgebnisse('Die Datei konnte nicht gelesen werden: ' + err.message, false); }
-  if (!zeilen.length) return zeigeErgebnisse('In der Datei wurden keine Ergebnisse gefunden. Erwartet wird je Person ein Block mit „Jahr“, den Fächern daneben und Prüfungen wie H2024.', false);
-  const proPerson = {};
-  for (const z of zeilen) proPerson[z.vorname] = (proPerson[z.vorname] || 0) + 1;
-  const uebersicht = Object.entries(proPerson).map(([n, a]) => `${n}: ${a}`).join(', ');
-  if (!confirm(`${zeilen.length} Ergebnisse gefunden (${uebersicht}).\nDer bisherige Stand in der App wird ersetzt. Speichern?`)) return;
-  const fehler = await Sync.ergebnisseErsetzen(zeilen);
-  zeigeErgebnisse(fehler ? 'Das hat nicht geklappt: ' + fehler.message : `✅ ${zeilen.length} Ergebnisse aus „${datei.name}“ übernommen.`);
-});
 
 document.addEventListener('submit', async e => {
   const form = e.target.closest('[data-form]');
