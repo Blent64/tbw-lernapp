@@ -749,6 +749,9 @@ async function zeigeErgebnisse(meldung, neuLaden = true) {
     if (error) return zeige(`${kopf}<p class="meldung">Die Prüfungsergebnisse sind noch nicht eingerichtet oder gerade nicht erreichbar.</p>`);
     ergebnisse.daten = (data || []).sort((a, b) => pruefungsSchluessel(b.jahr).localeCompare(pruefungsSchluessel(a.jahr)));
     ergebnisse.verwalter = verwalter;
+    excelLink.verwalter = verwalter;
+    if (verwalter) await excelLinkLaden();
+    if (ansicht !== meine) return;
   }
   const alle = ergebnisse.daten;
   const faecher = [];
@@ -773,8 +776,10 @@ async function zeigeErgebnisse(meldung, neuLaden = true) {
 
   const verwaltung = ergebnisse.verwalter ? `<section class="pruefung">
       <h2>✏️ Ergebnisse aktualisieren (nur du)</h2>
-      <p class="stats klein">Änderungen machst du nur in deiner Excel-Tabelle. Danach hier die gespeicherte Datei auswählen – die App liest sie und ersetzt den bisherigen Stand.</p>
-      <label class="datei-knopf primaer breit">📂 Excel-Datei auswählen
+      <p class="stats klein">Änderungen machst du nur in deiner Excel-Tabelle – die App übernimmt sie.</p>
+      ${excelLinkBlock()}
+      <p class="stats klein">Oder einmalig von Hand:</p>
+      <label class="datei-knopf breit">📂 Excel-Datei einmalig auswählen
         <input type="file" id="excel-datei" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
       </label>
     </section>` : '';
@@ -1047,6 +1052,111 @@ function zeigeKonto(meldung) {
     ${inhalt}`);
 }
 
+// ---- Verknüpfte Excel-Datei: am PC einmal verknüpfen, danach übernimmt die App Änderungen automatisch ----
+// (File System Access API – Chrome/Edge am Computer; der Datei-„Griff“ liegt nur lokal in diesem Browser)
+const EXCEL_DB = 'tbw-excel', EXCEL_ZEIT_KEY = 'tbw-excel-stand';
+const excelLink = { handle: null, erlaubt: false, geprueft: false, verwalter: null, laeuft: false };
+const excelLinkMoeglich = 'showOpenFilePicker' in window && 'indexedDB' in window;
+
+function excelDb(modus, aktion) {
+  return new Promise((ok, fehler) => {
+    const req = indexedDB.open(EXCEL_DB, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('griffe');
+    req.onerror = () => fehler(req.error);
+    req.onsuccess = () => {
+      const tx = req.result.transaction('griffe', modus);
+      const r = aktion(tx.objectStore('griffe'));
+      tx.oncomplete = () => ok(r && r.result);
+      tx.onerror = () => fehler(tx.error);
+    };
+  });
+}
+async function excelLinkLaden() {
+  if (!excelLinkMoeglich || excelLink.geprueft) return;
+  excelLink.geprueft = true;
+  try { excelLink.handle = await excelDb('readonly', s => s.get('pruefungen')) || null; } catch (e) { excelLink.handle = null; }
+  if (excelLink.handle) excelLink.erlaubt = (await excelLink.handle.queryPermission({ mode: 'read' })) === 'granted';
+}
+
+// Prüft die verknüpfte Datei; geändert → einlesen und hochladen (ohne Nachfrage). Gibt eine Meldung zurück oder ''.
+async function excelAbgleich(erzwingen) {
+  if (!excelLinkMoeglich || !Sync.nutzer || excelLink.laeuft) return '';
+  await excelLinkLaden();
+  if (!excelLink.handle) return '';
+  if (excelLink.verwalter === null) excelLink.verwalter = await Sync.istVerwalter();
+  if (!excelLink.verwalter) return '';
+  excelLink.erlaubt = (await excelLink.handle.queryPermission({ mode: 'read' })) === 'granted';
+  if (!excelLink.erlaubt) return '';
+  excelLink.laeuft = true;
+  try {
+    const datei = await excelLink.handle.getFile();
+    const stand = String(datei.lastModified) + '|' + datei.size;
+    if (!erzwingen && localStorage.getItem(EXCEL_ZEIT_KEY) === stand) return '';
+    const zeilen = await liesExcelDatei(datei);
+    if (!zeilen.length) return ''; // z. B. gerade beim Speichern – beim nächsten Mal wieder versuchen
+    const fehler = await Sync.ergebnisseErsetzen(zeilen);
+    if (fehler) return 'Automatische Aktualisierung hat nicht geklappt: ' + fehler.message;
+    localStorage.setItem(EXCEL_ZEIT_KEY, stand);
+    return `✅ Prüfungsergebnisse automatisch aus „${datei.name}“ aktualisiert (${zeilen.length} Ergebnisse).`;
+  } catch (e) {
+    return ''; // Datei gerade gesperrt oder verschoben – später erneut
+  } finally { excelLink.laeuft = false; }
+}
+
+async function excelAbgleichImHintergrund() {
+  const meldung = await excelAbgleich(false);
+  if (!meldung) return;
+  if (ansicht && /zeigeErgebnisse|zeigeRangliste/.test(String(ansicht))) {
+    if (String(ansicht).includes('zeigeErgebnisse')) zeigeErgebnisse(meldung); else zeigeRangliste();
+  }
+}
+if (excelLinkMoeglich) {
+  setInterval(() => { if (document.visibilityState === 'visible') excelAbgleichImHintergrund(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') excelAbgleichImHintergrund(); });
+  setTimeout(excelAbgleichImHintergrund, 4000);
+}
+
+function excelLinkBlock() {
+  if (!excelLinkMoeglich) {
+    return '<p class="stats klein">💡 Automatisch aktualisieren (Datei verknüpfen) geht am Computer mit Chrome oder Edge.</p>';
+  }
+  if (!excelLink.handle) {
+    return `<button class="breit" data-aktion="excel-verknuepfen">🔗 Excel-Datei verknüpfen – automatisch aktualisieren</button>
+      <p class="stats klein">Einmal verknüpfen: Danach übernimmt die App deine gespeicherten Änderungen von selbst, sobald sie auf diesem PC geöffnet ist (Prüfung alle 30 Sekunden).</p>`;
+  }
+  return excelLink.erlaubt
+    ? `<p class="meldung ok">🔗 Verknüpft mit „${esc(excelLink.handle.name)}“ – Änderungen werden automatisch übernommen.</p>
+       <div class="knoepfe"><button data-aktion="excel-jetzt">Jetzt aktualisieren</button><button data-aktion="excel-trennen">Verknüpfung lösen</button></div>`
+    : `<p class="stats">🔗 Verknüpft mit „${esc(excelLink.handle.name)}“. Der Browser möchte nach dem Neustart einmal kurz die Erlaubnis zum Lesen.</p>
+       <div class="knoepfe"><button class="primaer" data-aktion="excel-freigeben">Lesen erlauben</button><button data-aktion="excel-trennen">Verknüpfung lösen</button></div>`;
+}
+
+async function excelAktion(aktion) {
+  try {
+    if (aktion === 'excel-verknuepfen') {
+      const [griff] = await window.showOpenFilePicker({
+        types: [{ description: 'Excel-Tabelle', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx', '.xlsm'], 'application/vnd.ms-excel': ['.xls'] } }],
+        multiple: false,
+      });
+      await excelDb('readwrite', s => s.put(griff, 'pruefungen'));
+      excelLink.handle = griff; excelLink.erlaubt = true; excelLink.geprueft = true;
+      localStorage.removeItem(EXCEL_ZEIT_KEY);
+    } else if (aktion === 'excel-freigeben') {
+      excelLink.erlaubt = (await excelLink.handle.requestPermission({ mode: 'read' })) === 'granted';
+    } else if (aktion === 'excel-trennen') {
+      if (!confirm('Verknüpfung lösen? Die Ergebnisse in der App bleiben erhalten.')) return;
+      await excelDb('readwrite', s => s.delete('pruefungen'));
+      excelLink.handle = null; excelLink.erlaubt = false;
+      return zeigeErgebnisse('Verknüpfung gelöst.', false);
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return; // Auswahl abgebrochen
+    return zeigeErgebnisse('Das hat nicht geklappt: ' + (e && e.message || e), false);
+  }
+  const meldung = await excelAbgleich(true);
+  zeigeErgebnisse(meldung || 'Die verknüpfte Datei enthält keine erkennbaren Ergebnisse.');
+}
+
 // Excel-Datei mit den Prüfungsergebnissen einlesen (nur Verwalter)
 document.addEventListener('change', async e => {
   if (e.target.id !== 'excel-datei' || !e.target.files.length) return;
@@ -1204,6 +1314,7 @@ document.addEventListener('click', e => {
     case 'abmelden': Sync.abmelden(); break;
     case 'rangliste': sitzung = null; zeigeRangliste(); break;
     case 'ergebnisse': sitzung = null; zeigeErgebnisse(); break;
+    case 'excel-verknuepfen': case 'excel-freigeben': case 'excel-trennen': case 'excel-jetzt': excelAktion(d.aktion); break;
     case 'erg-fach': { const y = window.scrollY; ergebnisse.fach = d.fach; zeigeErgebnisse('', false); window.scrollTo(0, y); break; }
     case 'rang-details': {
       const zeile = document.getElementById('rang-details-' + d.nr);
