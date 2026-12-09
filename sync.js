@@ -103,6 +103,25 @@ const Sync = (() => {
     return lade('user_id,name,sicher,gelernt,prozent');
   }
 
+  // ---- Prüfungsergebnisse (lesen: alle Angemeldeten, schreiben: nur Verwalter) ----
+  async function ergebnisseLaden() {
+    return client.from('pruefungsergebnisse').select('vorname,jahr,fach,punkte')
+      .order('jahr', { ascending: false }).order('fach').order('vorname');
+  }
+  async function istVerwalter() {
+    if (!nutzer) return false;
+    const { data } = await client.from('app_admins').select('user_id').eq('user_id', nutzer.id).maybeSingle();
+    return !!data;
+  }
+  // Ersetzt alle Einträge durch die neue Liste (so bleibt die App genau auf dem Stand der Excel-Tabelle)
+  async function ergebnisseErsetzen(zeilen) {
+    const { error: e1 } = await client.from('pruefungsergebnisse').delete().gt('id', 0);
+    if (e1) return e1;
+    if (!zeilen.length) return null;
+    const { error: e2 } = await client.from('pruefungsergebnisse').insert(zeilen);
+    return e2;
+  }
+
   async function abgleichen() {
     if (!bereit || !nutzer || laeuft) return;
     laeuft = true;
@@ -210,5 +229,6 @@ const Sync = (() => {
     get ranglisteEintrag() { return eintrag; },
     start, planeUpload, abgleichen, anmelden, registrieren, abmelden, aktualisiereKopf, kiBewerten, kiErklaeren,
     ladeEintrag, ranglisteSpeichern, ranglisteVerlassen, ranglisteLaden,
+    ergebnisseLaden, istVerwalter, ergebnisseErsetzen,
   };
 })();

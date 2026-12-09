@@ -590,7 +590,8 @@ function rangDetails(r) {
 
 async function zeigeRangliste(meldung) {
   const meine = ansicht = () => zeigeRangliste();
-  const kopf = `<button class="zurueck" data-aktion="start">← Übersicht</button><h1>🏆 Rangliste</h1>`;
+  const kopf = `<button class="zurueck" data-aktion="start">← Übersicht</button><h1>🏆 Rangliste</h1>
+    <p><button data-aktion="ergebnisse">📝 Prüfungsergebnisse der Gruppe ansehen</button></p>`;
   if (!Sync.nutzer) {
     return zeige(`${kopf}<p>Melde dich an, um die Rangliste zu sehen und mitzumachen.</p>
       <button class="primaer breit" data-aktion="konto">Anmelden</button>`);
@@ -630,6 +631,94 @@ async function zeigeRangliste(meldung) {
     <section class="pruefung">${teilnahme}
       <p class="stats klein">Sichtbar für alle angemeldeten Nutzer: nur Spitzname und die Zahlen oben (auch je Fach und Frageart). Keine E-Mail, keine einzelnen Antworten.</p>
     </section>`);
+}
+
+// ---- Prüfungsergebnisse (Übungsprüfungen der Gruppe, nur für Angemeldete) ----
+let ergebnisse = { daten: null, fach: 'alle', verwalter: false };
+
+function liesExcelText(text) {
+  const zeilen = [];
+  let ungueltig = 0;
+  text.split(/\r?\n/).forEach((roh, i) => {
+    if (!roh.trim()) return;
+    const z = (roh.includes('\t') ? roh.split('\t') : roh.split(';')).map(s => s.trim());
+    const [vorname, jahr, fach, p] = z;
+    const punkte = parseFloat(String(p || '').replace(',', '.'));
+    if (!vorname || !jahr || !fach || isNaN(punkte)) {
+      if (i > 0) ungueltig++; // erste Zeile ohne Zahl = Überschrift
+      return;
+    }
+    zeilen.push({ vorname: vorname.slice(0, 40), jahr: jahr.slice(0, 20), fach: fach.slice(0, 60), punkte });
+  });
+  return { zeilen, ungueltig };
+}
+
+function punkteText(p) {
+  if (p === null || p === undefined) return '–';
+  const n = ihkNote(Math.round(p));
+  return `<span class="note note-${n.note}">${String(p).replace('.', ',')} · Note ${n.note}</span>`;
+}
+
+async function zeigeErgebnisse(meldung, neuLaden = true) {
+  const meine = ansicht = () => zeigeErgebnisse();
+  const kopf = `<button class="zurueck" data-aktion="start">← Übersicht</button><h1>📝 Prüfungsergebnisse</h1>`;
+  if (!Sync.nutzer) {
+    return zeige(`${kopf}<p>Melde dich an, um die Prüfungsergebnisse der Gruppe zu sehen.</p>
+      <button class="primaer breit" data-aktion="konto">Anmelden</button>`);
+  }
+  if (neuLaden || !ergebnisse.daten) {
+    zeige(`${kopf}<p class="leer">Lade …</p>`);
+    const [{ data, error }, verwalter] = await Promise.all([Sync.ergebnisseLaden(), Sync.istVerwalter()]);
+    if (ansicht !== meine) return;
+    if (error) return zeige(`${kopf}<p class="meldung">Die Prüfungsergebnisse sind noch nicht eingerichtet oder gerade nicht erreichbar.</p>`);
+    ergebnisse.daten = data || [];
+    ergebnisse.verwalter = verwalter;
+  }
+  const alle = ergebnisse.daten;
+  const faecher = [...new Set(alle.map(r => r.fach))].sort();
+  if (ergebnisse.fach !== 'alle' && !faecher.includes(ergebnisse.fach)) ergebnisse.fach = 'alle';
+  const liste = ergebnisse.fach === 'alle' ? alle : alle.filter(r => r.fach === ergebnisse.fach);
+
+  const filter = faecher.length > 1 ? `<div class="fach-chips" role="group" aria-label="Fach">
+      ${['alle', ...faecher].map(f => `<button class="${ergebnisse.fach === f ? 'aktiv' : ''}" aria-pressed="${ergebnisse.fach === f}" data-aktion="erg-fach" data-fach="${esc(f)}">${f === 'alle' ? 'Alle Fächer' : esc(f)}</button>`).join('')}
+    </div>` : '';
+
+  // Durchschnitt je Person
+  const proPerson = {};
+  for (const r of liste) {
+    if (typeof r.punkte !== 'number') continue;
+    (proPerson[r.vorname] = proPerson[r.vorname] || []).push(r.punkte);
+  }
+  const schnitt = Object.entries(proPerson)
+    .map(([name, w]) => ({ name, n: w.length, avg: Math.round(w.reduce((a, b) => a + b, 0) / w.length * 10) / 10 }))
+    .sort((a, b) => b.avg - a.avg);
+  const schnittTabelle = schnitt.length ? `<h2>Durchschnitt je Person${ergebnisse.fach === 'alle' ? '' : ' – ' + esc(ergebnisse.fach)}</h2>
+    <div class="tabelle-rahmen"><table class="rangliste">
+      <thead><tr><th>Name</th><th>Prüfungen</th><th>Ø Punkte</th></tr></thead>
+      <tbody>${schnitt.map(s => `<tr><td>${esc(s.name)}</td><td>${s.n}</td><td>${punkteText(s.avg)}</td></tr>`).join('')}</tbody>
+    </table></div>` : '';
+
+  const tabelle = liste.length ? `<h2>Alle Ergebnisse</h2>
+    <div class="tabelle-rahmen"><table class="rangliste ergebnisse">
+      <thead><tr><th>Name</th><th>Prüfung</th><th>Fach</th><th>Punkte</th></tr></thead>
+      <tbody>${liste.map(r => `<tr><td>${esc(r.vorname)}</td><td>${esc(r.jahr)}</td><td>${esc(r.fach)}</td><td>${punkteText(r.punkte)}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <p class="stats klein">Note nach IHK-Schlüssel bei 100 möglichen Punkten (ab 92 = 1, ab 81 = 2, ab 67 = 3, ab 50 = 4, ab 30 = 5).</p>`
+    : '<p class="leer">Noch keine Ergebnisse eingetragen.</p>';
+
+  const verwaltung = ergebnisse.verwalter ? `<section class="pruefung">
+      <h2>✏️ Ergebnisse aktualisieren (nur du)</h2>
+      <p class="stats klein">In Excel die Spalten <strong>Vorname, Prüfungsjahr, Fach, Punkte</strong> markieren (gern mit Überschrift), Strg+C, hier hineinklicken und Strg+V. Beim Speichern wird die bisherige Liste komplett durch die eingefügte ersetzt – füge also immer die ganze Tabelle ein.</p>
+      <form data-form="ergebnisse" class="formular">
+        <textarea name="text" rows="6" placeholder="Hier die Zeilen aus Excel einfügen" aria-label="Zeilen aus Excel" required></textarea>
+        <button class="primaer breit">Liste ersetzen und speichern</button>
+      </form>
+    </section>` : '';
+
+  zeige(`${kopf}
+    ${meldung ? `<p class="meldung">${esc(meldung)}</p>` : ''}
+    ${filter}${schnittTabelle}${tabelle}${verwaltung}
+    <p class="stats klein">🔒 Nur für angemeldete Mitglieder der App sichtbar, nicht öffentlich im Internet.</p>`);
 }
 
 // ---- Lernsitzung ------------------------------------------------------
@@ -872,6 +961,7 @@ function zeigeKonto(meldung) {
       <div class="knoepfe">
         <button data-aktion="sync-jetzt">Jetzt synchronisieren</button>
         <button data-aktion="rangliste">🏆 Zur Rangliste</button>
+        <button data-aktion="ergebnisse">📝 Prüfungsergebnisse</button>
         <button data-aktion="abmelden">Abmelden</button>
       </div>
       ${zielEinstellung()}`;
@@ -898,6 +988,20 @@ document.addEventListener('submit', async e => {
   if (!form) return;
   e.preventDefault();
   form.querySelector('button').disabled = true;
+  if (form.dataset.form === 'ergebnisse') {
+    const { zeilen, ungueltig } = liesExcelText(form.text.value);
+    if (!zeilen.length) {
+      form.querySelector('button').disabled = false;
+      return zeigeErgebnisse('Keine gültigen Zeilen erkannt. Bitte die vier Spalten Vorname, Prüfungsjahr, Fach, Punkte aus Excel kopieren.', false);
+    }
+    if (!confirm(`${zeilen.length} Ergebnisse erkannt${ungueltig ? ` (${ungueltig} Zeilen übersprungen)` : ''}. Die bisherige Liste wird ersetzt. Speichern?`)) {
+      form.querySelector('button').disabled = false;
+      return;
+    }
+    const fehler = await Sync.ergebnisseErsetzen(zeilen);
+    return zeigeErgebnisse(fehler ? 'Das hat nicht geklappt: ' + fehler.message
+      : `✅ ${zeilen.length} Ergebnisse gespeichert${ungueltig ? `, ${ungueltig} Zeilen übersprungen` : ''}.`);
+  }
   if (form.dataset.form === 'rangliste') {
     const fehler = await Sync.ranglisteSpeichern(form.name.value.trim());
     return zeigeRangliste(fehler ? 'Das hat nicht geklappt: ' + fehler.message : '');
@@ -1032,6 +1136,8 @@ document.addEventListener('click', e => {
     case 'sync-jetzt': Sync.abgleichen().then(() => zeigeKonto()); break;
     case 'abmelden': Sync.abmelden(); break;
     case 'rangliste': sitzung = null; zeigeRangliste(); break;
+    case 'ergebnisse': sitzung = null; zeigeErgebnisse(); break;
+    case 'erg-fach': { const y = window.scrollY; ergebnisse.fach = d.fach; zeigeErgebnisse('', false); window.scrollTo(0, y); break; }
     case 'rang-details': {
       const zeile = document.getElementById('rang-details-' + d.nr);
       if (!zeile) break;

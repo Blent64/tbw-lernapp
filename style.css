@@ -160,3 +160,11 @@ h1 { font-size: 1.5rem; margin: 8px 0 4px; }
 .note-1, .note-2 { background: var(--gut-bg); color: var(--gut); }
 .note-5, .note-6 { background: var(--schlecht-bg); color: var(--schlecht); }
 .notenschnitt { margin: 8px 0; }
+
+/* Prüfungsergebnisse */
+textarea { width: 100%; font: inherit; font-size: .9rem; color: inherit; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--rand); background: var(--flaeche); resize: vertical; }
+.fach-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.fach-chips button { padding: 8px 12px; border-radius: 999px; font-size: .9rem; }
+.fach-chips button.aktiv { background: var(--akzent); color: var(--akzent-text); font-weight: 600; }
+.ergebnisse td:nth-child(3), .ergebnisse th:nth-child(3) { text-align: left; }
+.rangliste .note { white-space: nowrap; }
