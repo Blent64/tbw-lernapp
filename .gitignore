@@ -12,3 +12,7 @@ Material/
 
 # Lokale Werkzeuge
 .claude/
+
+# Verknüpfungen (z. B. zur Excel mit Prüfungsergebnissen) nie veröffentlichen
+*.lnk
+*.url
