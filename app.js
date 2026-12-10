@@ -1,17 +1,10 @@
 'use strict';
 
-// ---- Rechenaufgaben, die einen Taschenrechner brauchen, werden ausgeblendet ----
-// (Die App wird vor allem unterwegs am Handy genutzt.) Behalten werden nur Rechnungen,
-// die man gut im Kopf lösen kann. Die Aufgaben bleiben in den Dateien und lassen sich hier wieder freigeben.
-const KOPFRECHNEN = new Set([
-  'fi-fp-07', 'fi-fp-08', 'fi-fr-03', 'fi-fr-04', 'fi-fr-07', 'fi-fm-08', 'fi-ir-04',
-  'mpa-mc-69',
-  'rewe-db-02', 'rewe-ks-06', 'rewe-kvr-02', 'rewe-bi-08', 'rewe-bi-12', 'rewe-pk-06', 'rewe-in-05',
-  'vwl-vgr-06', 'vwl-vgr-13', 'vwl-kmp-03', 'vwl-rf-27', 'vwl-re-01', 'vwl-re-02', 'vwl-re-03', 'vwl-re-05',
-  'vwl-re-06', 'vwl-re-07', 'vwl-re-08', 'vwl-re-10', 'vwl-re-11', 'vwl-re-12', 'vwl-re-13', 'vwl-re-14', 'vwl-re-15',
-]);
+// ---- Rechenaufgaben werden komplett ausgeblendet ----
+// Die App soll Theoriewissen für unterwegs abfragen. Die Aufgaben bleiben in den Dateien (art: 'rechnen'),
+// erscheinen aber nirgends.
 for (let i = FRAGEN.length - 1; i >= 0; i--) {
-  if (FRAGEN[i].art === 'rechnen' && !KOPFRECHNEN.has(FRAGEN[i].id)) FRAGEN.splice(i, 1);
+  if (FRAGEN[i].art === 'rechnen') FRAGEN.splice(i, 1);
 }
 
 // Schaubilder automatisch zu passenden Themen in der Lösung zeigen
@@ -61,9 +54,10 @@ function speichereFortschritt() {
 }
 let fortschritt = ladeFortschritt();
 
-// Auswahl: Lernform (Karteikarten / Multiple Choice) und Inhalt (Theorie / Rechnen)
+// Auswahl: Lernform (Karteikarten / Multiple Choice / Fachbegriffe)
 let filter = { form: 'alle', art: 'alle', eingabe: 'an', erklaer: 'fach', querbeet: 'alle' };
 try { filter = Object.assign(filter, JSON.parse(localStorage.getItem(FILTER_KEY)) || {}); } catch (e) { /* egal */ }
+filter.art = 'alle'; // Rechnen-Auswahl gibt es nicht mehr
 function speichereFilter() { try { localStorage.setItem(FILTER_KEY, JSON.stringify(filter)); } catch (e) { /* egal */ } }
 
 // Aktuelle Ansicht neu zeichnen, z. B. wenn neue Daten vom Server kommen
@@ -427,9 +421,6 @@ function filterLeiste() {
     <div class="segmente vier" role="group" aria-label="Lernform">
       ${seg('form', 'karte', '🗂 Karteikarten')}${seg('form', 'mc', '✅ Multiple Choice')}${seg('form', 'begriff', '🔤 Fachbegriffe')}${seg('form', 'alle', 'Alles')}
     </div>
-    <div class="segmente" role="group" aria-label="Inhalt">
-      ${seg('art', 'theorie', '📖 Theorie')}${seg('art', 'rechnen', '🧮 Rechnen')}${seg('art', 'alle', 'Beides')}
-    </div>
     <div class="segmente zwei" role="group" aria-label="Karteikarten selbst beantworten">
       ${seg('eingabe', 'an', '✍️ Erst selbst antworten')}${seg('eingabe', 'aus', '👀 Nur aufdecken')}
     </div>
@@ -557,7 +548,7 @@ function zeigeFach(fach) {
   zeige(`<button class="zurueck" data-aktion="start">← Übersicht</button>
     <h1>${esc(FAECHER[fach])}</h1>
     <p class="stats">${s.gesamt} Fragen · ${s.faellig} fällig · ${quoteText(s)}</p>
-    ${s.gesamt ? `<p class="stats klein">🗂 ${n(f => f.typ === 'karte')} Karteikarten · ✅ ${n(f => f.typ === 'mc')} Multiple Choice · 🔤 ${n(f => f.typ === 'begriff')} Fachbegriffe ·📖 ${n(f => artVon(f) === 'theorie')} Theorie · 🧮 ${n(f => artVon(f) === 'rechnen')} Rechnen</p>
+    ${s.gesamt ? `<p class="stats klein">🗂 ${n(f => f.typ === 'karte')} Karteikarten · ✅ ${n(f => f.typ === 'mc')} Multiple Choice · 🔤 ${n(f => f.typ === 'begriff')} Fachbegriffe</p>
       ${filterLeiste()}
       ${lernKnoepfe(alle.filter(passtFilter), `data-fach="${fach}"`)}`
     : `<p class="leer">Für dieses Fach gibt es noch keine Fragen.</p>`}`);
