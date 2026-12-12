@@ -700,6 +700,18 @@ function pruefungsSchluessel(jahr) { return String(jahr).slice(1) + (String(jahr
 const FACH_REIHENFOLGE = ["VWL", "REWE", "FI", "MPA", "SA1", "SA2"];
 function fachRang(f) { const i = FACH_REIHENFOLGE.indexOf(String(f).toUpperCase()); return i < 0 ? 99 : i; }
 
+// Erster Versuch einer Prüfung (bei Wiederholung steht der alte Wert im Verlauf)
+function erstWert(r) { return Array.isArray(r.verlauf) && r.verlauf.length ? r.verlauf[0].punkte : r.punkte; }
+function trendText(diff) {
+  if (!diff) return '';
+  return `<span class="trend ${diff > 0 ? 'auf' : 'ab'}">${diff > 0 ? '▲ +' : '▼ '}${diff}</span>`;
+}
+function verlaufText(r) {
+  if (!Array.isArray(r.verlauf) || !r.verlauf.length) return '';
+  const kette = [...r.verlauf.map(v => v.punkte), r.punkte].map(p => String(p).replace('.', ',')).join(' → ');
+  return `<div class="verlauf">${kette} ${trendText(Math.round(r.punkte - erstWert(r)))}</div>`;
+}
+
 // Kompakte Übersicht Person × Fach (Ø Punkte und Anzahl) – für Rangliste und Ergebnisseite
 function ergebnisMatrix(daten) {
   const faecher = [];
@@ -708,16 +720,18 @@ function ergebnisMatrix(daten) {
   const personen = [...new Set(daten.map(r => r.vorname))];
   if (!personen.length) return '';
   const zelle = (name, fach) => {
-    const w = daten.filter(r => r.vorname === name && (fach === null || r.fach === fach)).map(r => r.punkte);
-    if (!w.length) return '<td class="leise">–</td>';
-    const avg = Math.round(w.reduce((a, b) => a + b, 0) / w.length);
-    return `<td><span class="note note-${ihkNote(avg).note}">${avg}</span><small> (${w.length})</small></td>`;
+    const rs = daten.filter(r => r.vorname === name && (fach === null || r.fach === fach));
+    if (!rs.length) return '<td class="leise">–</td>';
+    const mittel = w => w.reduce((a, b) => a + b, 0) / w.length;
+    const avg = Math.round(mittel(rs.map(r => r.punkte)));
+    const diff = Math.round(mittel(rs.map(r => r.punkte)) - mittel(rs.map(erstWert)));
+    return `<td><span class="note note-${ihkNote(avg).note}">${avg}</span><small> (${rs.length})</small>${trendText(diff)}</td>`;
   };
   return `<div class="tabelle-rahmen"><table class="rangliste matrix">
     <thead><tr><th>Name</th>${faecher.map(f => `<th>${esc(f)}</th>`).join('')}<th>Gesamt</th></tr></thead>
     <tbody>${personen.map(p => `<tr><td>${esc(p)}</td>${faecher.map(f => zelle(p, f)).join('')}${zelle(p, null)}</tr>`).join('')}</tbody>
   </table></div>
-  <p class="stats klein">Ø Punkte je Fach, in Klammern die Anzahl der Prüfungen. Farbe = Note nach IHK-Schlüssel (100 Punkte).</p>`;
+  <p class="stats klein">Ø Punkte je Fach, in Klammern die Anzahl der Prüfungen. Farbe = Note nach IHK-Schlüssel (100 Punkte). ▲/▼ = besser bzw. schlechter als beim ersten Versuch (wenn Prüfungen wiederholt wurden).</p>`;
 }
 
 function punkteText(p) {
@@ -757,10 +771,18 @@ async function zeigeErgebnisse(meldung, neuLaden = true) {
 
   const schnittTabelle = alle.length ? `<h2>Übersicht</h2>${ergebnisMatrix(alle)}` : '';
 
+  const wiederholt = liste.filter(r => Array.isArray(r.verlauf) && r.verlauf.length)
+    .sort((a, b) => (b.punkte - erstWert(b)) - (a.punkte - erstWert(a)));
+  const verbesserungen = wiederholt.length ? `<h2>📈 Wiederholte Prüfungen</h2>
+    <div class="tabelle-rahmen"><table class="rangliste ergebnisse">
+      <thead><tr><th>Name</th><th>Prüfung</th><th>Fach</th><th>Verlauf</th></tr></thead>
+      <tbody>${wiederholt.map(r => `<tr><td>${esc(r.vorname)}</td><td>${esc(r.jahr)}</td><td>${esc(r.fach)}</td><td>${verlaufText(r)}</td></tr>`).join('')}</tbody>
+    </table></div>` : '';
+
   const tabelle = liste.length ? `<h2>Alle Ergebnisse</h2>
     <div class="tabelle-rahmen"><table class="rangliste ergebnisse">
       <thead><tr><th>Name</th><th>Prüfung</th><th>Fach</th><th>Punkte</th></tr></thead>
-      <tbody>${liste.map(r => `<tr><td>${esc(r.vorname)}</td><td>${esc(r.jahr)}</td><td>${esc(r.fach)}</td><td>${punkteText(r.punkte)}</td></tr>`).join('')}</tbody>
+      <tbody>${liste.map(r => `<tr><td>${esc(r.vorname)}</td><td>${esc(r.jahr)}</td><td>${esc(r.fach)}</td><td>${punkteText(r.punkte)}${verlaufText(r)}</td></tr>`).join('')}</tbody>
     </table></div>
     <p class="stats klein">Note nach IHK-Schlüssel bei 100 möglichen Punkten (ab 92 = 1, ab 81 = 2, ab 67 = 3, ab 50 = 4, ab 30 = 5).</p>`
     : '<p class="leer">Noch keine Ergebnisse eingetragen.</p>';
@@ -775,7 +797,7 @@ async function zeigeErgebnisse(meldung, neuLaden = true) {
 
   zeige(`${kopf}
     ${meldung ? `<p class="meldung${meldung.startsWith('✅') ? ' ok' : ''}">${esc(meldung)}</p>` : ''}
-    ${filter}${schnittTabelle}${tabelle}${verwaltung}
+    ${filter}${schnittTabelle}${verbesserungen}${tabelle}${verwaltung}
     <p class="stats klein">🔒 Nur für angemeldete Mitglieder der App sichtbar, nicht öffentlich im Internet.</p>`);
 }
 

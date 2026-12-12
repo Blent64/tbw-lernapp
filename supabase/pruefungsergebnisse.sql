@@ -40,3 +40,6 @@ create policy "verwalter schreibt" on public.pruefungsergebnisse
 insert into public.app_admins (user_id)
 select id from auth.users where email = 'DEINE@EMAIL.DE'
 on conflict do nothing;
+
+-- Ergänzung (Dez. 2026): frühere Punktzahlen merken, wenn eine Prüfung wiederholt wurde
+alter table public.pruefungsergebnisse add column if not exists verlauf jsonb not null default '[]'::jsonb;

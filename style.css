@@ -175,3 +175,13 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: inherit; padding
 .datei-knopf { display: block; text-align: center; cursor: pointer; padding: 12px 14px; border-radius: 10px; font-weight: 600; background: var(--akzent); color: var(--akzent-text); }
 .meldung.ok { background: var(--gut-bg); color: var(--gut); }
 @media (max-width: 560px) { .matrix td, .matrix th { padding: 8px 3px; font-size: .85rem; } .matrix small { font-size: .65rem; } }
+.trend { display: block; font-size: .72rem; font-weight: 700; margin-top: 2px; }
+.verlauf .trend { display: inline; margin-left: 4px; }
+.trend.auf { color: var(--gut); }
+.trend.ab { color: var(--schlecht); }
+.verlauf { font-size: .8rem; color: var(--leise); margin-top: 4px; white-space: nowrap; }
+.trend { display: block; font-size: .72rem; font-weight: 700; margin-top: 2px; }
+.verlauf .trend { display: inline; margin-left: 4px; }
+.trend.auf { color: var(--gut); }
+.trend.ab { color: var(--schlecht); }
+.verlauf { font-size: .8rem; color: var(--leise); margin-top: 4px; white-space: nowrap; }

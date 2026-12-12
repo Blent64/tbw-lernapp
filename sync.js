@@ -104,9 +104,18 @@ const Sync = (() => {
   }
 
   // ---- Prüfungsergebnisse (lesen: alle Angemeldeten, schreiben: nur Verwalter) ----
+  // Spalte „verlauf“ (frühere Punktzahlen) gibt es erst nach der SQL-Ergänzung – bis dahin ohne sie arbeiten
+  let mitVerlauf = true;
+  const fehltVerlauf = e => e && (e.code === '42703' || e.code === 'PGRST204' || /verlauf/i.test(e.message || ''));
   async function ergebnisseLaden() {
-    return client.from('pruefungsergebnisse').select('vorname,jahr,fach,punkte')
+    const lade = spalten => client.from('pruefungsergebnisse').select(spalten)
       .order('jahr', { ascending: false }).order('fach').order('vorname');
+    if (mitVerlauf) {
+      const erg = await lade('vorname,jahr,fach,punkte,verlauf');
+      if (!fehltVerlauf(erg.error)) return erg;
+      mitVerlauf = false;
+    }
+    return lade('vorname,jahr,fach,punkte');
   }
   async function istVerwalter() {
     if (!nutzer) return false;
@@ -114,11 +123,26 @@ const Sync = (() => {
     return !!data;
   }
   // Ersetzt alle Einträge durch die neue Liste (so bleibt die App genau auf dem Stand der Excel-Tabelle)
+  // Hat sich eine Punktzahl geändert (Prüfung erneut geschrieben), wandert der alte Wert in den Verlauf.
   async function ergebnisseErsetzen(zeilen) {
+    let neu = zeilen.map(z => ({ vorname: z.vorname, jahr: z.jahr, fach: z.fach, punkte: z.punkte }));
+    const { data: alt, error: e0 } = await ergebnisseLaden();
+    if (e0) return e0;
+    if (mitVerlauf) {
+      const schluessel = r => [r.vorname, r.jahr, r.fach].join('|').toLowerCase();
+      const bisher = new Map((alt || []).map(r => [schluessel(r), r]));
+      const heute = new Date().toISOString().slice(0, 10);
+      neu = neu.map(z => {
+        const a = bisher.get(schluessel(z));
+        const verlauf = a && Array.isArray(a.verlauf) ? a.verlauf.slice(-10) : [];
+        if (a && typeof a.punkte === 'number' && a.punkte !== z.punkte) verlauf.push({ punkte: a.punkte, bis: heute });
+        return Object.assign(z, { verlauf });
+      });
+    }
     const { error: e1 } = await client.from('pruefungsergebnisse').delete().gt('id', 0);
     if (e1) return e1;
-    if (!zeilen.length) return null;
-    const { error: e2 } = await client.from('pruefungsergebnisse').insert(zeilen);
+    if (!neu.length) return null;
+    const { error: e2 } = await client.from('pruefungsergebnisse').insert(neu);
     return e2;
   }
 
