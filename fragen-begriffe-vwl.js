@@ -147,3 +147,29 @@ FRAGEN.push(...begriffe('vwl', [
   ['Standortwahl', 'Standortfaktoren', 'Kriterien für die Standortwahl, z. B. Absatzorientierung (Kundennähe), Materialorientierung, Arbeitskräfte, Verkehr, Energie, Umwelt, Abgaben, digitale Infrastruktur.'],
   ['Standortwahl', 'Nutzwertanalyse', 'Verfahren zur Standortwahl: Faktoren festlegen und gewichten (Summe 1), jede Alternative bewerten, Punkte × Gewicht = gewichteter Nutzwert, je Standort addieren. Gewählt wird der Standort mit der höchsten Summe.'],
 ]));
+
+// ===== Ergaenzung aus den Zusammenfassungen =====
+FRAGEN.push(...begriffe('vwl', [
+  ['Arbeitsmarkt', 'Flächentarifvertrag', 'Tarifvertrag, der für eine ganze Branche oder Region gilt.'],
+  ['Arbeitsmarkt', 'Friedenspflicht', 'Während ein Tarifvertrag läuft, darf nicht gestreikt werden.'],
+  ['Arbeitsmarkt', 'Lohn-Preis-Spirale', 'Höhere Löhne führen zu höheren Preisen, und diese wieder zu höheren Lohnforderungen.'],
+  ['Arbeitsmarkt', 'Kurzarbeit', 'Die Arbeitszeit wird bei Auftragsmangel verkürzt, die Agentur für Arbeit ersetzt einen Teil des Lohns.'],
+  ['Arbeitsmarkt', 'Langzeitarbeitslosigkeit', 'Arbeitslosigkeit, die länger als 12 Monate dauert.'],
+  ['Arbeitsmarkt', 'Umlageverfahren', 'Die heutigen Beiträge bezahlen die heutigen Renten. Es wird nichts angespart.'],
+  ['Arbeitsmarkt', 'Demografischer Wandel', 'Veränderung der Altersstruktur: Viele gehen in Rente, zu wenige Junge kommen nach.'],
+  ['Nachhaltigkeit und ESG', 'Nachhaltigkeit', 'Heute so wirtschaften, dass es auch morgen noch geht: ökologisch, ökonomisch und sozial.'],
+  ['Nachhaltigkeit und ESG', 'ESG-Kriterien', 'Environmental (Umwelt), Social (Soziales), Governance (Unternehmensführung). Maßstab für nachhaltige Unternehmen.'],
+  ['Globalisierung', 'Globalisierung', 'Weltweit wachsende Verflechtung von Handel, Kapital und Arbeitskräften.'],
+  ['Globalisierung', 'Sanktionen', 'Wirtschaftliche Druckmittel gegen einen Staat, z. B. Handelsverbote oder Kontosperrungen.'],
+  ['Staatliche Eingriffe', 'Öffentliche Güter', 'Güter, die der Markt nicht oder nicht ausreichend anbietet, z. B. Polizei und Schulen. Der Staat stellt sie bereit.'],
+  ['Ziele und Planung', 'Vision, Mission, Strategie', 'Vision: wo wir hinwollen.\nMission: wofür es uns gibt.\nStrategie: der langfristige Weg.'],
+  ['Ziele und Planung', 'SMART-Ziele', 'Spezifisch, messbar, attraktiv, realistisch, terminiert.'],
+  ['Ziele und Planung', 'Top-down, Bottom-up, Gegenstrom', 'Planung von oben nach unten, von unten nach oben oder beides zusammen.'],
+  ['Ziele und Planung', 'Controlling', 'Planen, messen, vergleichen und steuern. Frühwarnsystem für die Leitung.'],
+  ['Ziele und Planung', 'Mitarbeiterbeteiligung', 'Beschäftigte sind am Unternehmen beteiligt, z. B. über Belegschaftsaktien oder Genussrechte.'],
+  ['Organisation', 'Aufbau- und Ablauforganisation', 'Aufbau: wer macht was (Organigramm).\nAblauf: wie, wann und wo läuft die Arbeit ab (Ablaufdiagramm).'],
+  ['Organisation', 'Stabsstelle', 'Berät die Leitung mit Fachwissen, hat aber kein Weisungsrecht.'],
+  ['Organisation', 'Matrixorganisation', 'Jeder hat zwei Vorgesetzte: einen für die Funktion, einen für Produkt oder Projekt.'],
+  ['Organisation', 'Costcenter und Profitcenter', 'Costcenter: muss sein Budget einhalten.\nProfitcenter: ist für den eigenen Gewinn verantwortlich.'],
+  ['Organisation', 'Kern-, Support- und Managementprozesse', 'Kern: schaffen Wert (Produktion, Vertrieb).\nSupport: unterstützen (IT, Personal).\nManagement: steuern.'],
+]));
