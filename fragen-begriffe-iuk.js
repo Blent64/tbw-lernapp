@@ -81,3 +81,18 @@ FRAGEN.push(...begriffe('iuk', [
   ['Informationssicherheit managen', 'ISMS', 'Managementsystem für Informationssicherheit: Schutz wird dauerhaft geplant, umgesetzt, geprüft und verbessert.'],
   ['Datenschutz', 'Technische und organisatorische Maßnahmen (TOM)', 'Schutzmaßnahmen für personenbezogene Daten, z. B. Zugriffsrechte, Verschlüsselung, Protokolle und Sicherungen.'],
 ]));
+
+// ===== Ergaenzung Praxisfaelle und Vertiefung =====
+FRAGEN.push(...begriffe('iuk', [
+  ['Sicherheitsbewusstsein', 'Security Awareness', 'Mitarbeiter kennen die Gefahren im Netz und wissen, was zu tun ist.'],
+  ['Sicherheitsbewusstsein', 'CEO-Betrug', 'Täter geben sich als Chef aus und fordern eine eilige, geheime Überweisung.'],
+  ['Sicherheitsbewusstsein', 'Shoulder Surfing', 'Jemand schaut über die Schulter und liest Passwörter oder Daten mit.'],
+  ['Sicherheitsorganisation und Normen', 'CISO', 'Chief Information Security Officer: verantwortlich für die Informationssicherheit im Unternehmen.'],
+  ['Sicherheitsorganisation und Normen', 'ISO 27001', 'Internationale Norm mit Anforderungen an ein Managementsystem für Informationssicherheit.'],
+  ['Sicherheitsorganisation und Normen', 'NIS2', 'EU-Richtlinie: Wichtige Unternehmen müssen IT-Risiken managen und schwere Vorfälle melden.'],
+  ['Datenschutz in der Praxis', 'Trennungsgebot', 'Daten, die für verschiedene Zwecke erhoben wurden, werden getrennt verarbeitet.'],
+  ['Digitale Werkzeuge im Betrieb', 'Ticketsystem', 'Erfasst Anfragen mit Nummer und Status und verteilt sie an die Zuständigen.'],
+  ['Digitale Werkzeuge im Betrieb', 'BIM (Building Information Modeling)', 'Alle am Bau Beteiligten arbeiten an einem gemeinsamen digitalen Gebäudemodell.'],
+  ['Digitale Werkzeuge im Betrieb', 'On-Premises', 'Software läuft auf eigenen Servern im Unternehmen.'],
+  ['Praxisfall', 'Campusnetz', 'Eigenes 5G-Funknetz eines Unternehmens auf seinem Gelände.'],
+]));

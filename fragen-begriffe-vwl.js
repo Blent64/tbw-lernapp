@@ -173,3 +173,19 @@ FRAGEN.push(...begriffe('vwl', [
   ['Organisation', 'Costcenter und Profitcenter', 'Costcenter: muss sein Budget einhalten.\nProfitcenter: ist für den eigenen Gewinn verantwortlich.'],
   ['Organisation', 'Kern-, Support- und Managementprozesse', 'Kern: schaffen Wert (Produktion, Vertrieb).\nSupport: unterstützen (IT, Personal).\nManagement: steuern.'],
 ]));
+
+// ===== Ergaenzung Praxisfaelle und Vertiefung =====
+FRAGEN.push(...begriffe('vwl', [
+  ['Staatliche Eingriffe', 'Ministererlaubnis', 'Der Bundeswirtschaftsminister kann eine vom Kartellamt verbotene Fusion erlauben, wenn die Vorteile für die Allgemeinheit überwiegen.'],
+  ['Staatliche Eingriffe', 'Abgestimmtes Verhalten', 'Firmen stimmen ihr Vorgehen bewusst ab, ohne einen Vertrag zu schließen. Das ist verboten.'],
+  ['Staatliche Eingriffe', 'Mitnahmeeffekt', 'Jemand nimmt eine Förderung in Anspruch, obwohl er auch ohne sie gehandelt hätte.'],
+  ['Rechtsformen und Haftung', 'Durchgriffshaftung', 'Gesellschafter einer GmbH haften ausnahmsweise mit ihrem Privatvermögen.'],
+  ['Rechtsformen und Haftung', 'Insolvenzverschleppung', 'Der Insolvenzantrag wird trotz Zahlungsunfähigkeit oder Überschuldung nicht rechtzeitig gestellt. Das ist strafbar.'],
+  ['Rechtsformen und Haftung', 'Musterprotokoll', 'Einfache Vorlage für die Gründung einer UG oder kleinen GmbH, spart Notarkosten.'],
+  ['Außenhandel und Protektionismus', 'Europäischer Wirtschaftsraum (EWR)', 'EU-Länder plus Norwegen, Island und Liechtenstein. Auch diese drei nehmen am Binnenmarkt teil.'],
+  ['Außenhandel und Protektionismus', 'Nichttarifäres Handelshemmnis', 'Erschwert den Import ohne Zoll, zum Beispiel durch Normen, Mengengrenzen oder viel Bürokratie.'],
+  ['Außenhandel und Protektionismus', 'Arbeitnehmerfreizügigkeit', 'EU-Bürger dürfen in jedem EU-Land ohne Arbeitserlaubnis arbeiten.'],
+  ['Arbeitsmarkt und Rente', 'Generationenvertrag', 'Die arbeitende Generation bezahlt mit ihren Beiträgen die Renten der Älteren.'],
+  ['Inflation und Warenkorb', 'Gewinninduzierte Inflation', 'Firmen erhöhen ihre Preise stärker, als ihre Kosten steigen.'],
+  ['Praxisfall', 'Kundenbeirat', 'Gruppe von Kunden, die ein Unternehmen regelmäßig berät. Sie entscheidet nicht mit.'],
+]));

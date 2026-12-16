@@ -195,3 +195,15 @@ FRAGEN.push(...begriffe('mpa', [
   ['Beschaffung und Lieferkette', 'Sole Sourcing', 'Es gibt nur einen einzigen Anbieter am Markt, der Betrieb hat keine Wahl.'],
   ['Beschaffung und Lieferkette', 'Abfallhierarchie', 'Vermeiden, wiederverwenden, recyceln, sonstig verwerten, beseitigen.'],
 ]));
+
+// ===== Ergaenzung Praxisfaelle und Vertiefung =====
+FRAGEN.push(...begriffe('mpa', [
+  ['Markt und Wettbewerb', 'PESTEL-Analyse', 'Prüft politische, wirtschaftliche, soziale, technische, ökologische und rechtliche Einflüsse auf ein Unternehmen.'],
+  ['Markt und Wettbewerb', 'Geltungsnutzen', 'Zusatznutzen durch Ansehen und Anerkennung, zum Beispiel bei einer Luxusuhr.'],
+  ['Entwicklung und Trends', 'Mock-up', 'Anschauungsmodell, meist ohne Funktion, um Form und Größe zu prüfen.'],
+  ['Entwicklung und Trends', 'Simultaneous Engineering', 'Entwicklungsschritte laufen gleichzeitig ab. So ist das Produkt schneller fertig.'],
+  ['Entwicklung und Trends', 'Trendscanning', 'Regelmäßiges Suchen nach frühen Zeichen für neue Entwicklungen.'],
+  ['Praxisfall', 'Schadensersatz statt der Leistung', 'Der Käufer bekommt Geld anstelle der Lieferung, zum Beispiel den Mehrpreis beim Ersatzkauf.'],
+  ['Praxisfall', 'Aktives Beschwerdemanagement', 'Die Firma fragt selbst nach der Zufriedenheit und wartet nicht auf Beschwerden.'],
+  ['Einkauf steuern', 'Beschaffungsmarktforschung', 'Sammelt Informationen über Lieferanten, Preise und Rohstoffe.'],
+]));

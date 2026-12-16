@@ -143,3 +143,12 @@ FRAGEN.push(...begriffe('rewe', [
   ['Jahresabschlussanalyse', 'EBT, EBIT und EBITDA', 'EBT: Gewinn vor Steuern.\nEBIT: vor Zinsen und Steuern.\nEBITDA: vor Zinsen, Steuern und Abschreibungen.'],
   ['Jahresabschlussanalyse', 'Mietkauf', 'Kauf auf Raten in Form einer Miete. Die Sache steht beim Nutzer in der Bilanz.'],
 ]));
+
+// ===== Ergaenzung Praxisfaelle und Vertiefung =====
+FRAGEN.push(...begriffe('rewe', [
+  ['Praxisfall', 'Wirtschaftliches Eigentum', 'Wer ein Gut nutzt und das Risiko trägt, bilanziert es, auch wenn es rechtlich noch einem anderen gehört.'],
+  ['Plankostenrechnung vertieft', 'Preisabweichung', 'Kostenunterschied, der nur durch andere Preise oder Löhne entsteht.'],
+  ['Plankostenrechnung vertieft', 'Grenzplankostenrechnung', 'Plankostenrechnung, die nur variable Kosten je Einheit verrechnet. Fixkosten bleiben ein Block.'],
+  ['Kostenrechnung kritisch betrachtet', 'Fixkostenproportionalisierung', 'Fixkosten werden auf Stücke oder Prozesse verteilt, als wären sie variabel. Das kann zu falschen Entscheidungen führen.'],
+  ['Steuern in der Praxis', 'Nicht steuerbar', 'Der Umsatz fällt gar nicht unter das deutsche Umsatzsteuergesetz, zum Beispiel weil er im Ausland stattfindet.'],
+]));

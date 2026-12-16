@@ -67,3 +67,15 @@ FRAGEN.push(...begriffe('uf', [
   ['Qualitätsmanagement', 'Integriertes Managementsystem', 'Fasst Qualität, Umwelt und Arbeitssicherheit in einem gemeinsamen System zusammen.'],
   ['Qualitätsmanagement', 'EFQM-Modell', 'Europäisches Qualitätsmodell zur Selbstbewertung: Befähiger wie Führung und Prozesse führen zu Ergebnissen.'],
 ]));
+
+// ===== Ergaenzung Praxisfaelle und Vertiefung =====
+FRAGEN.push(...begriffe('uf', [
+  ['Praxisfall', 'Projektumfeldanalyse', 'Untersucht alle sachlichen und sozialen Einflüsse auf ein Projekt, intern und extern.'],
+  ['Praxisfall', 'Operationales Ziel', 'Ziel mit festem Inhalt, Ausmaß und Zeitpunkt. Es lässt sich messen.'],
+  ['Managementsysteme', 'Audit', 'Geplante Prüfung, ob Regeln und Abläufe eingehalten werden.'],
+  ['Strategische Analyse', 'Desinvestition', 'Geschäftsfelder oder Anlagen werden verkauft oder aufgegeben.'],
+  ['Strategische Analyse', 'Marktentwicklung', 'Vorhandene Produkte werden auf neuen Märkten verkauft.'],
+  ['Projekte steuern und abschließen', 'Projektmarketing', 'Wirbt im Betrieb um Verständnis und Unterstützung für ein Projekt.'],
+  ['Projekte steuern und abschließen', 'Projektstatusbericht', 'Kurzer, regelmäßiger Bericht über Termine, Kosten, Qualität und Risiken.'],
+  ['Projekte steuern und abschließen', 'Lessons Learned', 'Erfahrungen aus einem Projekt, die für das nächste festgehalten werden.'],
+]));

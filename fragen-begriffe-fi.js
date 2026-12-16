@@ -126,3 +126,12 @@ FRAGEN.push(...begriffe('fi', [
   ['Kennzahlen und Beteiligung', 'Sperrminorität', '25 % der Stimmen plus eine Aktie. Damit lassen sich wichtige Beschlüsse in der Hauptversammlung verhindern.'],
   ['Kennzahlen und Beteiligung', 'Balanced Scorecard', 'Kennzahlensystem mit vier Sichtweisen: Finanzen, Kunden, interne Abläufe, Lernen und Entwicklung.'],
 ]));
+
+// ===== Ergaenzung Praxisfaelle und Vertiefung =====
+FRAGEN.push(...begriffe('fi', [
+  ['Praxisfall', 'KO-Kriterium', 'Muss unbedingt erfüllt sein. Fehlt es, scheidet die Alternative sofort aus.'],
+  ['Praxisfall', 'Verlängerte Werkbank', 'Ein Partnerbetrieb fertigt dauerhaft Teile für das Unternehmen. Spart eigene Anlagen, macht aber abhängig.'],
+  ['Praxisfall', 'Beleihungsgrenze', 'Anteil vom Wert einer Sicherheit, bis zu dem die Bank höchstens Kredit gibt.'],
+  ['Wandelanleihe', 'Wandlungsverhältnis', 'Gibt an, wie viele Anleihen man für eine Aktie tauschen muss.'],
+  ['Praxisfall', 'Anschlussfinanzierung', 'Neuer Kredit oder neuer Zinssatz, wenn die Zinsbindung eines Darlehens endet.'],
+]));

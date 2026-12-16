@@ -68,3 +68,16 @@ FRAGEN.push(...begriffe('pm', [
   ['Arbeits- und Gesundheitsschutz', 'Betriebliches Eingliederungsmanagement', 'Angebot des Arbeitgebers an Mitarbeiter, die in einem Jahr länger als sechs Wochen krank waren. Teilnahme freiwillig.'],
   ['Arbeits- und Gesundheitsschutz', 'Betriebliches Gesundheitsmanagement', 'Gesundheit wird planmäßig gefördert: analysieren, planen, umsetzen, auswerten, anpassen.'],
 ]));
+
+// ===== Ergaenzung Praxisfaelle und Vertiefung =====
+FRAGEN.push(...begriffe('pm', [
+  ['Arbeitgebermarke und Gesundheit', 'EVP (Employer Value Proposition)', 'Versprechen des Arbeitgebers: Das macht uns besonders, darum lohnt es sich, hier zu arbeiten.'],
+  ['Praxisfall', 'Frühfluktuation', 'Neue Mitarbeiter kündigen schon in den ersten Monaten.'],
+  ['Praxisfall', 'Lerntransfer', 'Gelerntes wird am Arbeitsplatz wirklich angewendet.'],
+  ['Personalentwicklung planen', 'Blended Learning', 'Mischung aus Präsenzunterricht und Online-Lernen.'],
+  ['Personalentwicklung planen', 'Kollegiale Beratung', 'Kollegen beraten sich gegenseitig zu einem Fall nach festem Ablauf.'],
+  ['Personalentwicklung planen', '360-Grad-Feedback', 'Rückmeldung von Vorgesetzten, Kollegen, Mitarbeitern und Kunden.'],
+  ['Kultur und Zusammenarbeit', 'High-Context-Kultur', 'Vieles wird indirekt gesagt. Beziehung, Rang und Situation sind wichtig.'],
+  ['Kultur und Zusammenarbeit', 'Low-Context-Kultur', 'Man sagt direkt, was man meint. Fakten und Verträge zählen.'],
+  ['Vergütung gestalten', 'Incentive', 'Zusätzlicher Anreiz, zum Beispiel Prämie, Reise oder freie Tage.'],
+]));
