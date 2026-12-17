@@ -189,3 +189,10 @@ FRAGEN.push(...begriffe('vwl', [
   ['Inflation und Warenkorb', 'Gewinninduzierte Inflation', 'Firmen erhöhen ihre Preise stärker, als ihre Kosten steigen.'],
   ['Praxisfall', 'Kundenbeirat', 'Gruppe von Kunden, die ein Unternehmen regelmäßig berät. Sie entscheidet nicht mit.'],
 ]));
+
+// ===== Ergaenzung Woche 19 =====
+FRAGEN.push(...begriffe('vwl', [
+  ['Geldpolitik und Wechselkurs', 'Devisenmarktintervention', 'Die Zentralbank kauft oder verkauft Währungen, um den Wechselkurs zu beeinflussen. Gegen einen großen freien Markt wirkt das nur begrenzt.'],
+  ['Geldpolitik und Wechselkurs', 'Stützungskauf', 'Die Zentralbank kauft die eigene Währung, damit deren Kurs nicht weiter fällt.'],
+  ['Außenhandel und Protektionismus', 'Zollunion und Freihandelszone', 'Freihandelszone: untereinander keine Zölle.\nZollunion: zusätzlich ein gemeinsamer Zoll gegenüber anderen Ländern.'],
+]));

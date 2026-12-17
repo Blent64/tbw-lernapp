@@ -81,3 +81,19 @@ FRAGEN.push(...begriffe('pm', [
   ['Kultur und Zusammenarbeit', 'Low-Context-Kultur', 'Man sagt direkt, was man meint. Fakten und Verträge zählen.'],
   ['Vergütung gestalten', 'Incentive', 'Zusätzlicher Anreiz, zum Beispiel Prämie, Reise oder freie Tage.'],
 ]));
+
+// ===== Ergaenzung Woche 19 =====
+FRAGEN.push(...begriffe('pm', [
+  ['Entgelt und Lohnformen', 'Prämienverlauf', 'Zeigt, wie die Prämie mit der Leistung steigt: proportional, degressiv, progressiv oder s-förmig.'],
+  ['Entgelt und Lohnformen', 'Pensumlohn', 'Fester Lohn für eine Arbeitsmenge, die für den nächsten Zeitraum vereinbart wurde.'],
+  ['Entgelt und Lohnformen', 'Ausfall- und Bezugsprinzip', 'Ausfallprinzip: Gezahlt wird, was ohne das Fehlen verdient worden wäre.\nBezugsprinzip: Gezahlt wird der Durchschnitt eines früheren Zeitraums.'],
+  ['Entgelt und Lohnformen', 'Geld- und Zeitakkord', 'Geldakkord: fester Geldbetrag je Stück.\nZeitakkord: Vorgabezeit je Stück, die mit einem Geldbetrag bewertet wird.'],
+  ['Führen mit Zielen', 'Top-down und Bottom-up', 'Top-down: Ziele kommen von oben.\nBottom-up: Ziele entstehen bei den Mitarbeitern und gehen nach oben.'],
+  ['Soziogramm', 'Alpha- und Omega-Position', 'Alpha: Anführer der Gruppe, oft ohne offizielles Amt.\nOmega: Außenseiter oder Sündenbock.'],
+  ['Arbeitsvertrag', 'Befristung ohne Sachgrund', 'Befristeter Vertrag ohne besonderen Grund: in der Regel höchstens zwei Jahre, darin bis zu dreimal verlängerbar.'],
+  ['Kündigung und Trennung', 'Mutterschutz bei Kündigung', 'Eine Kündigung ist von Beginn der Schwangerschaft bis mindestens vier Monate nach der Entbindung grundsätzlich verboten.'],
+  ['Betriebsrat', 'Jugend- und Auszubildendenvertretung', 'Vertritt Beschäftigte unter 18 und Auszubildende. Möglich ab fünf solchen Beschäftigten in Betrieben mit Betriebsrat.'],
+  ['Betriebsrat', 'Koalitionsfreiheit', 'Recht aus Artikel 9 Grundgesetz, sich zu Gewerkschaften oder Arbeitgeberverbänden zusammenzuschließen.'],
+  ['Rechte des Betriebsrats', 'Mitwirkung und Mitbestimmung', 'Mitwirkung: Der Betriebsrat wird informiert, angehört oder berät mit.\nMitbestimmung: Ohne seine Zustimmung geht es nicht.'],
+  ['Personalkennzahlen', 'Personalentwicklungsintensität', 'Weiterbildungszeit im Verhältnis zur Sollarbeitszeit. Zeigt, wie viel ein Betrieb in Lernen investiert.'],
+]));
