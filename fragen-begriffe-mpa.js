@@ -262,4 +262,7 @@ FRAGEN.push(...begriffe('mpa', [
   ['Rügepflicht', 'Mängelrüge', 'Mitteilung an den Verkäufer, dass die Lieferung einen Mangel hat.'],
   ['Verjährung', 'Verjährung', 'Nach Ablauf der Frist darf der Schuldner die Leistung verweigern. Der Anspruch besteht weiter, ist aber nicht mehr durchsetzbar.'],
   ['Internationale Geschäfte', 'ICC', 'International Chamber of Commerce (Internationale Handelskammer): gibt unter anderem die Incoterms heraus.'],
+  ['Materialdisposition', 'Baukastenstückliste', 'Stückliste, die nur eine Stufe zeigt: aus welchen Teilen und Baugruppen eine Baugruppe direkt besteht.'],
+  ['Materialdisposition', 'Verfügbarer Bestand', 'Der Teil des Lagers, den man wirklich verplanen kann: Lagerbestand minus Sicherheitsbestand minus Reservierungen.'],
+
 ]));

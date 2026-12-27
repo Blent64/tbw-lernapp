@@ -104,4 +104,15 @@ FRAGEN.push(...begriffe('uf', [
   ['Risiken und Innovation', 'Risikoanalyse', 'Mögliche Risiken erkennen und beurteilen: Wie wahrscheinlich sind sie und wie schlimm wären die Folgen?'],
   ['Risiken und Innovation', 'Technologiebewertung', 'Technische Lösungen nach Nutzen, Kosten, Risiken und weiteren Kriterien vergleichen.'],
   ['Risiken und Innovation', 'Innovationsmanagement', 'Neue Ideen gezielt entwickeln, auswählen und umsetzen.'],
+  ['Organisationsentwicklung', 'Koalition der Veränderung', 'Bündnis aus Geschäftsleitung, Führungskräften und Betriebsrat, das eine Veränderung von Anfang an gemeinsam trägt.'],
+  ['Organisationsentwicklung', 'Pilotprojekt', 'Eine Neuerung wird erst in einem kleinen Bereich getestet. Was man dabei lernt, fließt in die Einführung im ganzen Betrieb ein.'],
+  ['Organisationsentwicklung', 'Beharrungsvermögen', 'Neigung von Menschen, bei gewohnten Abläufen zu bleiben. Sie führt nach Veränderungen leicht zum Rückfall in alte Muster.'],
+  ['Organisationsentwicklung', 'Partizipative Führung', 'Mitarbeiter werden an Entscheidungen beteiligt. Das erhöht das Verständnis und die Bereitschaft, Neues mitzutragen.'],
+  ['Aufbauorganisation', 'Graue Eminenz', 'Person oder Stab ohne offizielle Entscheidungsmacht, aber mit großem Einfluss im Hintergrund.'],
+  ['Aufbauorganisation', 'Zentralisierung', 'Eine Aufgabe wird für alle Bereiche an einer Stelle zusammengefasst, zum Beispiel ein gemeinsamer Einkauf. Gegenteil: Dezentralisierung.'],
+  ['Aufbauorganisation', 'Fachlaufbahn', 'Aufstieg für Spezialisten ohne Führungsaufgabe, zum Beispiel für Mitarbeiter in Stabsstellen.'],
+  ['Balanced Scorecard', 'Anlagenverfügbarkeit', 'Anteil der geplanten Zeit, in der eine Maschine wirklich einsatzbereit ist. Je höher, desto mehr kann produziert werden.'],
+  ['Balanced Scorecard', 'Ausschussquote', 'Anteil der fehlerhaften, unbrauchbaren Teile an der gesamten Produktionsmenge.'],
+  ['Qualitätsmanagement', 'High Level Structure', 'Gemeinsamer Aufbau moderner ISO-Normen für Managementsysteme. Dadurch lassen sich Qualität, Umwelt und Arbeitsschutz leicht verbinden.'],
+
 ]));

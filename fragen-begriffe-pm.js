@@ -104,4 +104,16 @@ FRAGEN.push(...begriffe('pm', [
   ['Qualifikationen und Abschlüsse', 'DQR (Deutscher Qualifikationsrahmen)', 'Ordnet Abschlüsse nach ihrem Anforderungsniveau in acht Stufen ein.'],
   ['Qualifikationen und Abschlüsse', 'DQR-Niveau 6 und 7', 'Niveau 6: zum Beispiel Meister und Bachelor.\nNiveau 7: zum Beispiel Technischer Betriebswirt und Master.\nGleiches Niveau heißt vergleichbare Anforderungen, nicht gleicher Abschluss.'],
   ['Qualifikationen und Abschlüsse', 'ECTS', 'Punktesystem, das den Arbeitsaufwand in einem Studium angibt.'],
+  ['Mitarbeiterauswahl', 'Intrinsische Motivation', 'Antrieb von innen: Die Aufgabe selbst macht Freude oder gibt Sinn. Beispiel: Ein Techniker tüftelt, weil ihn das Problem reizt.'],
+  ['Mitarbeiterauswahl', 'Extrinsische Motivation', 'Antrieb von außen, zum Beispiel durch Geld, Lob, Status oder um Strafe zu vermeiden.'],
+  ['Trennungsgespräch', 'Trennungsgespräch', 'Gespräch, in dem die Führungskraft einem Mitarbeiter das Ende des Arbeitsverhältnisses mitteilt oder bespricht. Es soll klar, offen und respektvoll sein.'],
+  ['Kündigung und Trennung', 'Unwiderrufliche Freistellung', 'Der Mitarbeiter muss bis zum Vertragsende nicht mehr arbeiten, bekommt aber sein Entgelt weiter. Der Arbeitgeber kann ihn nicht zurückholen.'],
+  ['Kündigung und Trennung', 'Abfindung', 'Einmalige Zahlung für den Verlust des Arbeitsplatzes, oft Teil eines Aufhebungsvertrags.'],
+  ['Arbeits- und Gesundheitsschutz', 'Psychische Belastung', 'Alle Einflüsse der Arbeit auf das Denken und Fühlen, zum Beispiel Zeitdruck, Multitasking, unklare Abläufe oder Streit.'],
+  ['Arbeits- und Gesundheitsschutz', 'Initiativrecht des Betriebsrats', 'Der Betriebsrat darf eine Maßnahme selbst anstoßen und muss nicht warten, bis der Arbeitgeber etwas vorschlägt.'],
+  ['Führungsinstrumente', 'Gewaltfreie Kommunikation', 'Modell von Marshall Rosenberg. Man sagt, was man beobachtet, was man fühlt, was man braucht und worum man bittet, ohne Vorwürfe.'],
+  ['Führungsinstrumente', 'Eisenhower-Matrix', 'Aufgaben werden nach wichtig und dringend sortiert: sofort tun, Termin setzen, abgeben oder weglassen.'],
+  ['Führungsinstrumente', 'ALPEN-Methode', 'Planung des Tages: Aufgaben notieren, Länge schätzen, Pufferzeit einplanen, Entscheidungen treffen, Nachkontrolle.'],
+  ['Einarbeitung', 'Pate (Einarbeitung)', 'Erfahrener Kollege, der einen neuen Mitarbeiter bei Fragen begleitet und dafür Zeit bekommt.'],
+
 ]));

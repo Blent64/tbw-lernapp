@@ -119,4 +119,12 @@ FRAGEN.push(...begriffe('iuk', [
   ['Wissensmanagement', 'Externalisierung (SECI-Modell)', 'Implizit zu explizit: Erfahrung wird erklärt oder aufgeschrieben.\nBeispiel: Aus der Erfahrung der Fachkraft entsteht eine Prüfanleitung.'],
   ['Wissensmanagement', 'Kombination (SECI-Modell)', 'Explizit zu explizit: Vorhandenes dokumentiertes Wissen wird verbunden.\nBeispiel: Prüfanleitung und Herstellerangaben werden zu einer Checkliste.'],
   ['Wissensmanagement', 'Internalisierung (SECI-Modell)', 'Explizit zu implizit: Dokumentiertes Wissen wird durch Üben zum eigenen Können.\nBeispiel: Der Azubi arbeitet so oft mit der Checkliste, bis er die Prüfung beherrscht.'],
+  ['Digitale Signatur', 'Digitale Signatur', 'Elektronisches Verfahren, das zeigt, von wem ein Dokument stammt und dass es nicht verändert wurde. Es arbeitet mit zwei Schlüsseln.'],
+  ['Digitale Signatur', 'Hashwert', 'Prüfsumme, die aus einem Dokument berechnet wird. Ändert sich nur ein Zeichen, ändert sich auch der Hashwert.'],
+  ['Digitale Signatur', 'Privater und öffentlicher Schlüssel', 'Zusammengehörendes Paar. Den privaten kennt nur der Besitzer, den öffentlichen darf jeder haben. Aus dem öffentlichen lässt sich der private nicht berechnen.'],
+  ['Digitale Signatur', 'Fortgeschrittene elektronische Signatur', 'Mittlere Stufe: Der Absender ist erkennbar und Änderungen fallen auf. Es fehlt aber das Zertifikat einer anerkannten Stelle.'],
+  ['Digitale Signatur', 'Qualifizierte elektronische Signatur', 'Höchste Stufe. Das Zertifikat kommt von einer anerkannten Vergabestelle. Sie gilt grundsätzlich wie eine Unterschrift von Hand.'],
+  ['Digitale Signatur', 'Trustcenter', 'Anerkannte, geprüfte Stelle, die digitale Zertifikate ausgibt und bestätigt, wem ein Schlüssel gehört.'],
+  ['Datenschutz in der Praxis', 'Einwilligung', 'Freiwillige Zustimmung einer Person, dass ihre Daten für einen bestimmten, vorher genannten Zweck genutzt werden. Sie kann jederzeit widerrufen werden.'],
+
 ]));
