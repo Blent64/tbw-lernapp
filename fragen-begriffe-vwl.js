@@ -195,4 +195,14 @@ FRAGEN.push(...begriffe('vwl', [
   ['Geldpolitik und Wechselkurs', 'Devisenmarktintervention', 'Die Zentralbank kauft oder verkauft Währungen, um den Wechselkurs zu beeinflussen. Gegen einen großen freien Markt wirkt das nur begrenzt.'],
   ['Geldpolitik und Wechselkurs', 'Stützungskauf', 'Die Zentralbank kauft die eigene Währung, damit deren Kurs nicht weiter fällt.'],
   ['Außenhandel und Protektionismus', 'Zollunion und Freihandelszone', 'Freihandelszone: untereinander keine Zölle.\nZollunion: zusätzlich ein gemeinsamer Zoll gegenüber anderen Ländern.'],
+  // Ergänzung aus der eigenen Begriffssammlung
+  ['Grundbegriffe der VWL', 'Volkswirtschaftslehre (VWL)', 'Untersucht die Wirtschaft als Ganzes und wie alle Beteiligten zusammenwirken.'],
+  ['Grundbegriffe der VWL', 'Ökonom', 'Person, die sich wissenschaftlich mit wirtschaftlichen Zusammenhängen beschäftigt.'],
+  ['Konjunktur', 'Konjunktur', 'Schwankungen der wirtschaftlichen Aktivität eines ganzen Landes.'],
+  ['Wirtschaftspolitik', 'Wirtschaftspolitik', 'Staatliche Maßnahmen, um die wirtschaftliche Entwicklung zu beeinflussen.'],
+  ['Geldpolitik', 'Expansive Geldpolitik', 'Soll Finanzierung und Nachfrage anregen, zum Beispiel durch niedrigere Leitzinsen.'],
+  ['Geldpolitik', 'Restriktive Geldpolitik', 'Soll Finanzierung und Nachfrage bremsen und so den Preisanstieg begrenzen, zum Beispiel durch höhere Leitzinsen.'],
+  ['EU', 'EU-Binnenmarkt', 'Gemeinsamer Wirtschaftsraum mit freiem Verkehr von Waren, Personen, Dienstleistungen und Kapital.'],
+  ['EU', 'Europäische Wirtschafts- und Währungsunion (EWU)', 'Zusammenarbeit der EU-Staaten in der Wirtschaftspolitik und gemeinsame Währung Euro in den teilnehmenden Staaten.'],
+  ['Nachhaltigkeit und ESG', 'Ökologisch', 'Betrifft die Umwelt und die Beziehungen zwischen Lebewesen und ihrer Umwelt. Nicht verwechseln mit ökonomisch (wirtschaftlich).'],
 ]));

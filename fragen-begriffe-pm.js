@@ -96,4 +96,12 @@ FRAGEN.push(...begriffe('pm', [
   ['Betriebsrat', 'Koalitionsfreiheit', 'Recht aus Artikel 9 Grundgesetz, sich zu Gewerkschaften oder Arbeitgeberverbänden zusammenzuschließen.'],
   ['Rechte des Betriebsrats', 'Mitwirkung und Mitbestimmung', 'Mitwirkung: Der Betriebsrat wird informiert, angehört oder berät mit.\nMitbestimmung: Ohne seine Zustimmung geht es nicht.'],
   ['Personalkennzahlen', 'Personalentwicklungsintensität', 'Weiterbildungszeit im Verhältnis zur Sollarbeitszeit. Zeigt, wie viel ein Betrieb in Lernen investiert.'],
+  // Ergänzung aus der eigenen Begriffssammlung
+  ['Kommunikation und Konflikte', 'Sachebene', 'Die fachlichen Inhalte eines Gesprächs: Was ist zu tun und wie?'],
+  ['Kommunikation und Konflikte', 'Beziehungsebene', 'Der Umgang miteinander: zum Beispiel Vertrauen, Wertschätzung und Konflikte.'],
+  ['Kommunikation und Konflikte', 'Konfliktmanagement', 'Konflikte erkennen, bearbeiten und möglichst lösen.'],
+  ['Zusammensetzung von Teams', 'Homogen und heterogen', 'Homogen: gleichartig oder ähnlich zusammengesetzt.\nHeterogen: unterschiedlich zusammengesetzt.'],
+  ['Qualifikationen und Abschlüsse', 'DQR (Deutscher Qualifikationsrahmen)', 'Ordnet Abschlüsse nach ihrem Anforderungsniveau in acht Stufen ein.'],
+  ['Qualifikationen und Abschlüsse', 'DQR-Niveau 6 und 7', 'Niveau 6: zum Beispiel Meister und Bachelor.\nNiveau 7: zum Beispiel Technischer Betriebswirt und Master.\nGleiches Niveau heißt vergleichbare Anforderungen, nicht gleicher Abschluss.'],
+  ['Qualifikationen und Abschlüsse', 'ECTS', 'Punktesystem, das den Arbeitsaufwand in einem Studium angibt.'],
 ]));
