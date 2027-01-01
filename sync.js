@@ -146,6 +146,42 @@ const Sync = (() => {
     return e2;
   }
 
+  // ---- Lernsammlung: PDFs im privaten Speicher, vorgemerkte Themen ----
+  const LS = 'lernsammlung';
+  function pdfListe() {
+    return client.from('lern_pdfs').select('id,name,pfad,seiten,mutter,user_id,erstellt')
+      .order('mutter', { ascending: false }).order('id');
+  }
+  async function pdfHochladen(datei, name, seiten, mutter) {
+    const pfad = Date.now() + '-' + Math.random().toString(36).slice(2, 10) + '.pdf';
+    const { error } = await client.storage.from(LS).upload(pfad, datei, { contentType: 'application/pdf' });
+    if (error) return error;
+    const { error: e2 } = await client.from('lern_pdfs').insert({ name: name.slice(0, 120), pfad, seiten, mutter: !!mutter });
+    if (e2) await client.storage.from(LS).remove([pfad]); // keine verwaiste Datei zurücklassen
+    return e2;
+  }
+  async function pdfLaden(pfad) {
+    const { data, error } = await client.storage.from(LS).download(pfad);
+    if (error) throw error;
+    return data;
+  }
+  // Mit .select() fällt auf, wenn die Regeln das Löschen still verhindert haben
+  async function pdfLoeschen(p) {
+    const { data, error } = await client.from('lern_pdfs').delete().eq('id', p.id).select('id');
+    if (error) return error;
+    if (!data.length) return { message: 'Das darf nur, wer die PDF hochgeladen hat.' };
+    await client.storage.from(LS).remove([p.pfad]);
+    return null;
+  }
+  function themenListe() {
+    return client.from('lernthemen').select('id,thema,bereich,notiz,user_id,erstellt').order('id', { ascending: false });
+  }
+  async function themaNeu(t) { const { error } = await client.from('lernthemen').insert(t); return error; }
+  async function themaLoeschen(id) {
+    const { data, error } = await client.from('lernthemen').delete().eq('id', id).select('id');
+    return error || (data.length ? null : { message: 'Das darf nur, wer das Thema eingetragen hat.' });
+  }
+
   async function abgleichen() {
     if (!bereit || !nutzer || laeuft) return;
     laeuft = true;
@@ -254,5 +290,6 @@ const Sync = (() => {
     start, planeUpload, abgleichen, anmelden, registrieren, abmelden, aktualisiereKopf, kiBewerten, kiErklaeren,
     ladeEintrag, ranglisteSpeichern, ranglisteVerlassen, ranglisteLaden,
     ergebnisseLaden, istVerwalter, ergebnisseErsetzen,
+    pdfListe, pdfHochladen, pdfLaden, pdfLoeschen, themenListe, themaNeu, themaLoeschen,
   };
 })();

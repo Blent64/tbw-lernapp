@@ -79,7 +79,7 @@ function speichereFortschritt() {
 let fortschritt = ladeFortschritt();
 
 // Auswahl: Lernform (Karteikarten / Multiple Choice / Fachbegriffe)
-let filter = { form: 'alle', art: 'alle', eingabe: 'an', erklaer: 'fach', querbeet: 'alle', qteil: 'alle' };
+let filter = { form: 'alle', art: 'alle', eingabe: 'an', erklaer: 'fach', querbeet: 'alle', qteil: 'alle', lsBereich: 'alle', lsArt: 'alle' };
 try { filter = Object.assign(filter, JSON.parse(localStorage.getItem(FILTER_KEY)) || {}); } catch (e) { /* egal */ }
 filter.art = 'alle'; // Rechnen-Auswahl gibt es nicht mehr
 // Querbeet: Frageart und Prüfungsteil, unabhängig von der Auswahl oben
@@ -281,6 +281,9 @@ const einfachLaeuft = new Set();
 const einfachFehler = {};
 const einfachInfo = {};
 function kurzHash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+// Fragen der Fächer und der Lernsammlung (eigene Liste, zählt nicht in Fächer, Querbeet und Rangliste)
+function frageMitId(id) { return FRAGEN.find(x => x.id === id) || SAMMLUNG.find(x => x.id === id); }
+function fachName(f) { return f.fach === 'ls' ? '📚 ' + f.bereich : FAECHER[f.fach]; }
 function musterVon(f) {
   return f.typ === 'mc' ? 'Richtige Antwort: ' + f.optionen[f.richtig] + (f.erklaerung ? '\nErklärung: ' + f.erklaerung : '') : f.antwort;
 }
@@ -440,7 +443,7 @@ function bewerte(id, gewusst) {
   fortschritt.karten[id] = { box: neu, faellig: isoLokal(plusTage(gewusst ? INTERVALLE[neu] : 0)), t: Date.now() };
   speichereFortschritt();
 }
-function zeige(html) { app.innerHTML = html; window.scrollTo(0, 0); }
+function zeige(html) { app.innerHTML = html; window.scrollTo(0, 0); fuelleSkizzen(); }
 
 // ---- Ansichten --------------------------------------------------------
 function filterLeiste() {
@@ -496,6 +499,7 @@ function zeigeStart() {
       <button data-aktion="lerne" data-querbeet="1" data-modus="alle">Alles üben (${qb.gesamt})</button>
     </div>
   </section>`;
+  html += sammlungKachel();
   for (const p of PRUEFUNGEN) {
     const t = tageBis(p.datum);
     const liste = FRAGEN.filter(f => p.faecher.includes(f.fach) && passtFilter(f));
@@ -859,7 +863,7 @@ function zurueckMoeglich(s) { return Math.min(MAX_ZURUECK, s.verlauf.length); }
 function zeigeRueckblick() {
   const s = sitzung;
   const v = s.verlauf[s.verlauf.length - s.blick];
-  const f = FRAGEN.find(x => x.id === v.id);
+  const f = frageMitId(v.id);
   let inhalt;
   if (f.typ === 'mc') {
     inhalt = `<div class="optionen">${v.optionen.map((o, i) =>
@@ -867,7 +871,7 @@ function zeigeRueckblick() {
       ${f.erklaerung ? `<div class="antwort">${Vorlesen.knopf(f.id)}${esc(f.erklaerung)}</div>${bildHtml(f.antwortBild, f.frage)}` : ''}`;
   } else {
     inhalt = `${v.eingabe ? `<details><summary>Deine Antwort</summary><p>${esc(v.eingabe)}</p></details>` : ''}
-      <div class="antwort">${Vorlesen.knopf(f.id)}<strong>Musterlösung</strong><br>${esc(f.antwort)}</div>${bildHtml(f.antwortBild, f.frage)}`;
+      <div class="antwort">${Vorlesen.knopf(f.id)}<strong>Musterlösung</strong><br>${esc(f.antwort)}</div>${bildHtml(f.antwortBild, f.frage)}${sammlungLoesung(f)}`;
   }
   const weiterZurueck = s.blick < zurueckMoeglich(s);
   zeige(`<div class="sitzung-kopf">
@@ -875,7 +879,7 @@ function zeigeRueckblick() {
       <span>Rückblick ${s.blick} von ${zurueckMoeglich(s)}</span>
     </div>
     <article class="karte rueckblick">
-      <div class="karte-meta">${esc(FAECHER[f.fach])}${f.thema ? ' · ' + esc(f.thema) : ''}
+      <div class="karte-meta">${esc(fachName(f))}${f.thema ? ' · ' + esc(f.thema) : ''}
         <span class="badge ${v.gewusst ? 'gut' : 'schlecht'}">${v.gewusst ? '✓ Gewusst' : '✗ Nicht gewusst'}</span></div>
       <h2 class="frage ${f.typ === 'begriff' ? 'begriff' : ''}">${esc(f.frage)}</h2>
       ${bildHtml(f.bild, f.frage)}
@@ -892,7 +896,7 @@ function zeigeKarte() {
   if (s.blick > 0) return zeigeRueckblick();
   if (s.zwischenlob) return zeigeZwischenlob();
   if (s.beendet || s.pos >= s.warteschlange.length) return zeigeEnde();
-  const f = FRAGEN.find(x => x.id === s.warteschlange[s.pos]);
+  const f = frageMitId(s.warteschlange[s.pos]);
   if (filter.erklaer === 'einfach') holeEinfach(f); // schon vorab laden, damit sie beim Aufdecken bereit ist
   let inhalt;
   if (f.typ === 'mc') {
@@ -925,7 +929,7 @@ function zeigeKarte() {
     const vorschlagJa = (k || p) && gut, vorschlagNein = (k || p) && !gut;
     inhalt = `${ergebnis}
       ${einfachBlock(f)}
-      ${fachlich(f, `<div class="antwort">${Vorlesen.knopf(f.id)}<strong>Musterlösung</strong><br>${esc(f.antwort)}</div>${bildHtml(f.antwortBild, f.frage)}`)}
+      ${fachlich(f, `<div class="antwort">${Vorlesen.knopf(f.id)}<strong>Musterlösung</strong><br>${esc(f.antwort)}</div>${bildHtml(f.antwortBild, f.frage)}${sammlungLoesung(f)}`)}
       ${k ? '<p class="stats klein">Bewertet von KI (Google Gemini) – sie kann sich irren. Entscheide am Ende selbst.</p>'
         : p ? '<p class="stats klein">Die Prüfung vergleicht nur Schlüsselbegriffe – entscheide am Ende selbst ehrlich.</p>' : ''}
       <div class="bewertung">
@@ -957,10 +961,11 @@ function zeigeKarte() {
     </div>
     <div class="balken gross"><span style="width:${Math.round(s.pos / s.warteschlange.length * 100)}%"></span></div>
     <article class="karte">
-      <div class="karte-meta">${esc(FAECHER[f.fach])}${f.thema ? ' · ' + esc(f.thema) : ''}${marken}</div>
+      <div class="karte-meta">${esc(fachName(f))}${f.thema ? ' · ' + esc(f.thema) : ''}${marken}</div>
       ${f.typ === 'begriff' ? '<p class="begriff-hinweis">Erkläre in eigenen Worten:</p>' : ''}
       <h2 class="frage ${f.typ === 'begriff' ? 'begriff' : ''}">${esc(f.frage)}</h2>
       ${bildHtml(f.bild, f.frage)}
+      ${s.aufgedeckt ? '' : sammlungVorher(f)}
       ${inhalt}
     </article>`);
 }
@@ -1053,7 +1058,8 @@ function zeigeEnde() {
     ${s.noten && s.noten.length ? `<p class="notenschnitt">✍️ Deine selbst formulierten Antworten (${s.noten.length}): ${noteText(Math.round(s.noten.reduce((a, b) => a + b, 0) / s.noten.length))}</p>` : ''}
     <p class="leer">Nicht gewusste Fragen findest du unter „Fehler wiederholen“. Sichere kommen erst in ein paar Tagen wieder.</p>
     ${zurueckMoeglich(s) ? '<button data-aktion="rueck">↩ Letzte Fragen nochmal ansehen</button>' : ''}
-    <button class="primaer breit" data-aktion="abbrechen">Zurück</button>
+    ${s.nochEine ? '<button class="primaer breit" data-aktion="ls-runde">Noch fünf Fragen →</button>' : ''}
+    <button class="${s.nochEine ? '' : 'primaer '}breit" data-aktion="abbrechen">Zurück</button>
   </article>`);
 }
 
@@ -1202,6 +1208,7 @@ document.addEventListener('submit', async e => {
   const form = e.target.closest('[data-form]');
   if (!form) return;
   e.preventDefault();
+  if (form.dataset.form === 'ls-thema') return sammlungThemaNeu(form);
   form.querySelector('button').disabled = true;
   if (form.dataset.form === 'rangliste') {
     const fehler = await Sync.ranglisteSpeichern(form.name.value.trim());
@@ -1225,6 +1232,9 @@ document.addEventListener('submit', async e => {
 
 document.addEventListener('change', e => {
   if (e.target.id === 'stimme') { Vorlesen.waehle(e.target.value); Vorlesen.sprich('probe', PROBE_TEXT); }
+  if (e.target.id === 'ls-datei') sammlungHochladen(e.target);
+  if (e.target.id === 'ls-bereich') { filter.lsBereich = e.target.value; speichereFilter(); ansicht(); }
+  if (e.target.id === 'pdf-seite') PdfLeser.gehe(Number(e.target.value));
 });
 
 document.addEventListener('input', e => {
@@ -1237,11 +1247,12 @@ document.addEventListener('click', e => {
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.aktion !== 'vorlesen') Vorlesen.stopp();
+  if (/^(ls|pdf)-/.test(d.aktion)) return sammlungAktion(d, b);
   switch (d.aktion) {
     case 'vorlesen': {
       const einfach = d.ziel.startsWith('einfach-');
-      const f = FRAGEN.find(x => x.id === d.ziel.replace(/^einfach-/, ''));
-      const text = f && (einfach ? einfachText(f) : vorleseText(f));
+      const f = frageMitId(d.ziel.replace(/^(einfach|frage)-/, ''));
+      const text = f && (d.ziel.startsWith('frage-') ? frageVon(f) : einfach ? einfachText(f) : vorleseText(f));
       if (text) Vorlesen.sprich(d.ziel, text);
       break;
     }
@@ -1253,7 +1264,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'einfach-nochmal': {
-      const f = FRAGEN.find(x => x.id === sitzung.warteschlange[sitzung.pos]);
+      const f = frageMitId(sitzung.warteschlange[sitzung.pos]);
       delete einfachFehler[f.id];
       zeigeKarte();
       break;
@@ -1291,7 +1302,7 @@ document.addEventListener('click', e => {
       if (!text) { if (feld) { feld.focus(); feld.placeholder = 'Schreib oder sprich zuerst deine Antwort …'; } break; }
       const s = sitzung;
       const id = s.warteschlange[s.pos];
-      const f = FRAGEN.find(x => x.id === id);
+      const f = frageMitId(id);
       s.eingabe = text;
       s.pruefung = pruefeAntwort(text, f.antwort);
       s.ki = null;

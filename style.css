@@ -185,3 +185,43 @@ textarea { width: 100%; font: inherit; font-size: .9rem; color: inherit; padding
 .trend.auf { color: var(--gut); }
 .trend.ab { color: var(--schlecht); }
 .verlauf { font-size: .8rem; color: var(--leise); margin-top: 4px; white-space: nowrap; }
+
+
+/* Lernsammlung */
+.ls-tabs { margin: 12px 0 16px; }
+.ls-feld { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; }
+.ls-feld > * { font-weight: 400; font-size: 1rem; }
+section > .ls-feld { margin: 16px 0 10px; }
+.ls-stand { margin: 12px 0 0; }
+.ls-hinweis { margin-top: 0; }
+.ls-hilfen { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.ls-hilfen button { flex: 1 1 auto; }
+.ls-hilfen .vorlesen { float: none; margin: 0; flex: 0 1 auto; }
+.ls-quelle { font-size: .9rem; margin: 8px 0; }
+.ls-quelle button { padding: 6px 2px; }
+.ls-abstand { margin-top: 24px; }
+.ls-liste { list-style: none; margin: 0 0 14px; padding: 0; }
+.ls-liste li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rand); }
+.ls-liste li > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.ls-liste small { display: block; color: var(--leise); }
+.ls-liste p { margin: 4px 0 0; font-size: .9rem; }
+.ls-zeile-knoepfe { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.unsichtbar { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; overflow: hidden; }
+.datei-knopf { position: relative; text-decoration: none; }
+.datei-knopf:focus-within { outline: 3px solid var(--text); outline-offset: 2px; }
+.datei-knopf:has(input:disabled) { opacity: .45; }
+.skizze { display: block; width: 100%; margin: 12px 0; padding: 0; border: 0; background: none; color: var(--leise); }
+.skizze img { display: block; width: 100%; max-width: 640px; margin: 0 auto; border: 1px solid var(--rand); border-radius: 10px; background: #fff; }
+.skizze span { display: block; font-size: .75rem; margin-top: 4px; }
+.pdf-leser { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: var(--bg); padding-bottom: env(safe-area-inset-bottom); }
+.pdf-kopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--akzent); color: var(--akzent-text); }
+.pdf-kopf strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-kopf button { flex: none; background: none; border-color: currentColor; padding: 8px 12px; }
+.pdf-nav { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid var(--rand); background: var(--flaeche); }
+.pdf-nav button { padding: 10px 14px; }
+.pdf-nav label { white-space: nowrap; }
+.pdf-nav input { width: 64px; padding: 8px; text-align: center; }
+.pdf-blatt { flex: 1; min-height: 0; overflow: auto; padding: 8px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.pdf-blatt canvas { display: block; margin: 0 auto; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
+.pdf-fuss { text-align: center; padding: 6px; min-height: 36px; font-size: .9rem; }
+.pdf-fuss a { color: var(--akzent); }
