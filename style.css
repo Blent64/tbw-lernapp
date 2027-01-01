@@ -225,3 +225,17 @@ section > .ls-feld { margin: 16px 0 10px; }
 .pdf-blatt canvas { display: block; margin: 0 auto; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
 .pdf-fuss { text-align: center; padding: 6px; min-height: 36px; font-size: .9rem; }
 .pdf-fuss a { color: var(--akzent); }
+
+/* Suche im PDF-Leser */
+.pdf-suchzeile { display: flex; gap: 8px; padding: 8px; background: var(--flaeche); border-bottom: 1px solid var(--rand); }
+.pdf-suchzeile input { flex: 1; min-width: 0; padding: 10px 12px; background: var(--bg); }
+.pdf-suchzeile button { padding: 10px 14px; }
+.pdf-treffer { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 6px 8px; background: var(--badge); color: var(--badge-text); font-weight: 600; font-size: .9rem; }
+.pdf-treffer button { padding: 8px 14px; color: var(--text); }
+.pdf-halter { position: relative; margin: 0 auto; }
+.pdf-halter mark { position: absolute; background: #ffd400; opacity: .45; border-radius: 2px; pointer-events: none; }
+.pdf-liste { max-width: 760px; margin: 0 auto; display: grid; gap: 8px; }
+.pdf-liste .stats { margin: 4px 0; }
+.pdf-liste button { text-align: left; }
+.pdf-liste .auszug { display: block; margin-top: 4px; font-size: .9rem; color: var(--leise); overflow-wrap: anywhere; }
+.pdf-liste .auszug mark { background: #ffd400; color: #1c2430; border-radius: 3px; padding: 0 2px; }

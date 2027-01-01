@@ -78,6 +78,38 @@ const PdfSammlung = (() => {
     await s.render({ canvasContext: c.getContext('2d'), viewport: s.getViewport({ scale, offsetY: -hoehe * von }) }).promise;
     return c;
   }
+  // Text aller Seiten für die Suche: je Seite { roh, norm, teile: [{ von, bis, x, y, b, h }] } (Lage als Anteil der Seite)
+  const texte = new Map();
+  function text(p) {
+    if (!texte.has(p.pfad)) {
+      const v = (async () => {
+        const { dok } = await dokument(p);
+        const eine = async nr => {
+          const s = await dok.getPage(nr), vp = s.getViewport({ scale: 1 });
+          let roh = '';
+          const teile = [];
+          for (const t of (await s.getTextContent()).items) {
+            const str = t.str.normalize('NFC');
+            if (str.trim()) {
+              const [x, y] = vp.convertToViewportPoint(t.transform[4], t.transform[5]);
+              const h = t.height || 10;
+              teile.push({ von: roh.length, bis: roh.length + str.length, x: x / vp.width, y: (y - h) / vp.height, b: t.width / vp.width, h: h * 1.25 / vp.height });
+            }
+            roh += str + (t.hasEOL ? ' ' : '');
+          }
+          return { roh, norm: suchForm(roh), teile };
+        };
+        const seiten = [];
+        for (let i = 1; i <= dok.numPages; i += 12) {
+          seiten.push(...await Promise.all(Array.from({ length: Math.min(12, dok.numPages - i + 1) }, (_, k) => eine(i + k))));
+        }
+        return seiten;
+      })();
+      v.catch(() => texte.delete(p.pfad));
+      texte.set(p.pfad, v);
+    }
+    return texte.get(p.pfad);
+  }
   // Alle PDFs hintereinander in einer Datei
   async function zusammen() {
     const lib = await skript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', () => window.PDFLib);
@@ -89,7 +121,7 @@ const PdfSammlung = (() => {
     return URL.createObjectURL(new Blob([await ziel.save()], { type: 'application/pdf' }));
   }
   return {
-    hole, dokument, gesamt, finde, zeichne, zusammen, oeffne,
+    hole, dokument, text, gesamt, finde, zeichne, zusammen, oeffne,
     get liste() { return liste || []; },
     get mutter() { return (liste || []).find(p => p.mutter); },
     get fehler() { return fehler; },
@@ -100,12 +132,63 @@ function pdfFehlerText() {
     netz: 'Die PDFs sind gerade nicht erreichbar.' }[PdfSammlung.fehler] || 'Die Mutter-PDF wurde noch nicht hochgeladen.';
 }
 
+// ---- Begriffssuche in allen PDFs ---------------------------------------
+// Groß/klein und Umlautpunkte sind egal; die Länge bleibt gleich, damit die Fundstellen stimmen
+function suchForm(t) {
+  return Array.from({ length: t.length }, (_, i) => {
+    const c = t[i].toLowerCase().normalize('NFD')[0];
+    return /\s/.test(c) ? ' ' : c;
+  }).join('');
+}
+function fundstellen(norm, wort) {
+  const a = [];
+  for (let i = norm.indexOf(wort); i >= 0; i = norm.indexOf(wort, i + wort.length)) a.push([i, i + wort.length]);
+  return a;
+}
+// Treffer: [{ seite, stellen, auszug, erklaert }] – Seiten, auf denen der Begriff erklärt wird, zuerst
+async function sucheInPdfs(eingabe) {
+  const q = suchForm(eingabe.normalize('NFC')).replace(/\s+/g, ' ').trim();
+  const woerter = [...new Set(q.split(' '))].filter(w => w.length > 1);
+  const erg = { treffer: [], ohneText: 0, fehler: 0 };
+  if (q.length < 2) return erg;
+  const alle = [];
+  for (const p of PdfSammlung.liste) {
+    try { (await PdfSammlung.text(p)).forEach((s, i) => { alle.push({ seite: p.ab + i, s }); if (!s.teile.length) erg.ohneText++; }); }
+    catch (e) { erg.fehler++; }
+  }
+  // Erst der ganze Ausdruck; kommt er nirgends vor, Seiten mit allen einzelnen Wörtern
+  const sammle = finde => alle.map(({ seite, s }) => ({ seite, s, stellen: finde(s.norm) })).filter(t => t.stellen.length);
+  let roh = sammle(n => fundstellen(n, q));
+  if (!roh.length && woerter.length > 1) {
+    roh = sammle(n => { const f = woerter.map(w => fundstellen(n, w)); return f.every(x => x.length) ? f.flat().sort((a, b) => a[0] - b[0]) : []; });
+  }
+  // Begriffe der Lernsammlung kennen ihre Seite: Anfang des Begriffs zählt mehr als mittendrin
+  const mutter = PdfSammlung.mutter, rang = new Map();
+  if (mutter) for (const f of SAMMLUNG) {
+    if (f.art2 !== 'begriff') continue;
+    const i = suchForm(f.frage).indexOf(q);
+    if (i < 0) continue;
+    const r = f.frage.length === q.length ? 3 : i === 0 ? 2 : 1;
+    for (const s of [f.seite, ...(f.auch || [])]) rang.set(s, Math.max(rang.get(s) || 0, r));
+  }
+  erg.treffer = roh.map(({ seite, s, stellen }) => {
+    // Auszug an der Stelle, die wie eine Überschrift aussieht (Textstück beginnt mit dem Begriff), sonst die erste
+    const [a, b] = stellen.find(([v]) => s.teile.some(t => t.von === v)) || stellen[0];
+    const von = Math.max(0, a - 30), bis = Math.min(s.roh.length, b + 90);
+    return { seite, stellen, teile: s.teile, rang: rang.get(seite) || 0,
+      auszug: [(von ? '…' : '') + s.roh.slice(von, a), s.roh.slice(a, b), s.roh.slice(b, bis) + (bis < s.roh.length ? '…' : '')] };
+  }).sort((a, b) => b.rang - a.rang || a.seite - b.seite);
+  return erg;
+}
+
 // ---- PDF-Leser: liegt über der App, damit die angefangene Antwort stehen bleibt ----
 const PdfLeser = (() => {
   let el = null, seite = 1, gross = false, lauf = 0, vorher = null;
-  async function oeffne(s) {
+  let suchtext = '', fund = null, nr = -1, suchLauf = 0, uhr = null; // fund = Trefferliste, nr = aufgeschlagener Treffer
+  async function oeffne(s, suchen) {
     Sprache.stopp();
-    seite = s || 1; gross = false; lauf++;
+    seite = s || 1; gross = false; lauf++; suchLauf++;
+    suchtext = ''; fund = null; nr = -1;
     if (!el) {
       vorher = document.activeElement;
       el = document.createElement('div');
@@ -119,7 +202,8 @@ const PdfLeser = (() => {
     await PdfSammlung.hole();
     if (!el || meiner !== lauf) return;
     if (!PdfSammlung.gesamt()) return rahmen(`<p class="meldung">${esc(pdfFehlerText())}</p>`);
-    zeigeSeite();
+    await zeigeSeite();
+    if (suchen && el) el.querySelector('#pdf-suche').focus();
   }
   function rahmen(inhalt) {
     const n = PdfSammlung.gesamt();
@@ -133,7 +217,17 @@ const PdfLeser = (() => {
         <label>Seite <input id="pdf-seite" type="number" inputmode="numeric" min="1" max="${n}" value="${seite}"> von ${n}</label>
         <button data-aktion="pdf-blaettern" data-um="1" ${seite >= n ? 'disabled' : ''} aria-label="Seite vor">→</button>
         <button data-aktion="pdf-gross" aria-pressed="${gross}" aria-label="${gross ? 'Kleiner' : 'Größer'}">${gross ? '🔍−' : '🔍+'}</button>
-      </div>` : ''}
+      </div>
+      <form class="pdf-suchzeile" role="search" data-pdf-suche>
+        <input id="pdf-suche" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="🔎 Begriff suchen" aria-label="Begriff in der PDF suchen" value="${escText(suchtext)}">
+        <button>Suchen</button>
+      </form>
+      ${fund && nr >= 0 ? `<div class="pdf-treffer">
+        <button data-aktion="pdf-treffer" data-um="-1" ${nr <= 0 ? 'disabled' : ''} aria-label="Vorheriger Treffer">↑</button>
+        <span>Treffer ${nr + 1} von ${fund.treffer.length}</span>
+        <button data-aktion="pdf-treffer" data-um="1" ${nr >= fund.treffer.length - 1 ? 'disabled' : ''} aria-label="Nächster Treffer">↓</button>
+        <button data-aktion="pdf-liste">☰ Alle</button>
+      </div>` : ''}` : ''}
       <div class="pdf-blatt">${inhalt}</div>
       <div class="pdf-fuss"></div>`;
   }
@@ -149,8 +243,13 @@ const PdfLeser = (() => {
       if (!el || meiner !== lauf) return;
       c.style.width = breite + 'px';
       c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Seite ' + seite);
-      blatt.replaceChildren(c);
+      const halter = document.createElement('div');
+      halter.className = 'pdf-halter'; halter.style.width = breite + 'px';
+      halter.append(c, ...markierungen());
+      blatt.replaceChildren(halter);
       blatt.scrollTo(0, 0);
+      const erste = halter.querySelector('mark');
+      if (erste) blatt.scrollTo(Math.max(0, erste.offsetLeft - 60), Math.max(0, erste.offsetTop - blatt.clientHeight / 3));
       const { url } = await PdfSammlung.dokument(p);
       if (!el || meiner !== lauf) return;
       el.querySelector('.pdf-fuss').innerHTML = `<a href="${url}" target="_blank" rel="noopener">Original-PDF öffnen</a>`;
@@ -158,19 +257,75 @@ const PdfLeser = (() => {
       if (el && meiner === lauf) blatt.innerHTML = '<p class="meldung">Diese Seite konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.</p>';
     }
   }
+  // Fundstellen auf der Seite farbig hinterlegen
+  function markierungen() {
+    const t = fund && nr >= 0 ? fund.treffer[nr] : null;
+    if (!t || t.seite !== seite) return [];
+    return t.stellen.flatMap(([a, b]) => t.teile.filter(s => s.von < b && s.bis > a).map(s => {
+      const n = s.bis - s.von, x = Math.max(0, a - s.von) / n, y = Math.min(n, b - s.von) / n;
+      const m = document.createElement('mark');
+      m.style.cssText = `left:${(s.x + s.b * x) * 100 - .3}%;top:${s.y * 100}%;width:${s.b * (y - x) * 100 + .6}%;height:${s.h * 100}%`;
+      return m;
+    }));
+  }
+  function zeigeListe() {
+    lauf++; nr = -1;
+    const leiste = el.querySelector('.pdf-treffer'); if (leiste) leiste.remove();
+    el.querySelector('.pdf-fuss').textContent = '';
+    const blatt = el.querySelector('.pdf-blatt');
+    const t = fund.treffer, zusatz = (fund.ohneText ? `<p class="stats klein ls-hinweis">${fund.ohneText} ${fund.ohneText === 1 ? 'Seite enthält' : 'Seiten enthalten'} nur Bilder und können nicht durchsucht werden.</p>` : '')
+      + (fund.fehler ? '<p class="stats klein ls-hinweis">Ein Teil der PDFs konnte nicht durchsucht werden.</p>' : '');
+    blatt.innerHTML = `<div class="pdf-liste">${t.length
+      ? `<p class="stats" role="status">„${escText(suchtext.trim())}“ steht auf ${t.length} ${t.length === 1 ? 'Seite' : 'Seiten'}. Tippe auf einen Treffer, um die Seite aufzuschlagen.</p>
+        ${t.map((x, i) => `<button data-aktion="pdf-springe" data-nr="${i}"><strong>Seite ${x.seite}</strong>${x.rang ? '<span class="badge">💡 Hier erklärt</span>' : ''}
+          <span class="auszug">${escText(x.auszug[0])}<mark>${escText(x.auszug[1])}</mark>${escText(x.auszug[2])}</span></button>`).join('')}`
+      : `<p class="leer" role="status">„${escText(suchtext.trim())}“ wurde nicht gefunden. Versuche es mit einem kürzeren Wort oder nur dem Wortanfang.</p>`}${zusatz}</div>`;
+    blatt.scrollTo(0, 0);
+  }
+  async function suche(text, aufschlagen) {
+    clearTimeout(uhr);
+    suchtext = text;
+    const meiner = ++suchLauf;
+    if (text.trim().length < 2) { const war = fund; fund = null; nr = -1; if (war) { zurSeite(); } return; }
+    lauf++;
+    el.querySelector('.pdf-blatt').innerHTML = '<p class="leer" role="status">Suche …</p>';
+    const erg = await sucheInPdfs(text);
+    if (!el || meiner !== suchLauf) return;
+    fund = erg;
+    if (aufschlagen && erg.treffer.length) springe(0); else zeigeListe();
+  }
+  // Suchfeld geleert: wieder die Seite zeigen und im Feld bleiben
+  async function zurSeite() { await zeigeSeite(); const f = el && el.querySelector('#pdf-suche'); if (f) f.focus(); }
+  function springe(i) { if (!fund || !fund.treffer[i]) return; nr = i; seite = fund.treffer[i].seite; zeigeSeite(); }
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'pdf-suche') return;
+    clearTimeout(uhr);
+    const text = e.target.value;
+    uhr = setTimeout(() => { if (el) suche(text); }, 350);
+  });
+  document.addEventListener('submit', e => {
+    if (!e.target.matches('[data-pdf-suche]')) return;
+    e.preventDefault();
+    const feld = e.target.querySelector('input');
+    feld.blur(); // Tastatur auf dem Handy schließen
+    suche(feld.value, true);
+  });
   function zu() {
     if (!el) return;
-    lauf++; el.remove(); el = null; document.body.style.overflow = '';
+    lauf++; suchLauf++; clearTimeout(uhr); el.remove(); el = null; document.body.style.overflow = '';
     if (vorher && vorher.isConnected) vorher.focus({ preventScroll: true });
   }
   document.addEventListener('keydown', e => {
     if (!el) return;
     if (e.key === 'Escape') return zu();
-    if (e.target.id === 'pdf-seite') return;
-    if (e.key === 'ArrowLeft' && seite > 1) { seite--; zeigeSeite(); }
-    if (e.key === 'ArrowRight' && seite < PdfSammlung.gesamt()) { seite++; zeigeSeite(); }
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowLeft' && seite > 1) blaettern(-1);
+    if (e.key === 'ArrowRight' && seite < PdfSammlung.gesamt()) blaettern(1);
   });
-  return { oeffne, zu, gehe(s) { if (el) { seite = s; zeigeSeite(); } }, blaettern(um) { seite += um; zeigeSeite(); }, groesse() { gross = !gross; zeigeSeite(); } };
+  // Beim freien Blättern gilt der Treffer der neuen Seite, falls es dort einen gibt
+  function gehe(s) { if (!el) return; seite = s; nr = fund ? fund.treffer.findIndex(t => t.seite === s) : -1; zeigeSeite(); }
+  function blaettern(um) { gehe(seite + um); }
+  return { oeffne, zu, gehe, blaettern, springe, weiter(um) { springe(nr + um); }, liste() { if (fund) zeigeListe(); }, groesse() { gross = !gross; zeigeSeite(); } };
 })();
 
 // ---- Zusätze in der Lernsitzung ---------------------------------------
@@ -250,7 +405,7 @@ function zeigeSammlung() {
     </section>
     <section class="pruefung">
       <h2 class="abschnitt">Deine Lernbasis</h2>
-      <div class="ls-hilfen"><button data-aktion="ls-lesen" data-seite="1">📖 PDF ansehen</button><button data-aktion="ls-tab" data-wert="pdfs">➕ PDF oder Thema hinzufügen</button></div>
+      <div class="ls-hilfen"><button data-aktion="ls-lesen" data-seite="1">📖 PDF ansehen</button><button data-aktion="ls-lesen" data-seite="1" data-suchen="1">🔎 Begriff suchen</button><button data-aktion="ls-tab" data-wert="pdfs">➕ PDF oder Thema hinzufügen</button></div>
       <p class="stats klein ls-hinweis">Diese Aufgaben sind eine eigene Kategorie und zählen nicht in Querbeet und Rangliste.</p>
     </section>`);
 }
@@ -345,9 +500,12 @@ async function sammlungAktion(d, b) {
     case 'ls-art': { filter.lsArt = d.wert; speichereFilter(); const y = window.scrollY; zeigeSammlung(); window.scrollTo(0, y); break; }
     case 'ls-runde': sammlungRunde(); break;
     case 'ls-lerne': starteSitzung(sammlungAuswahl().filter(d.modus === 'fehler' ? istFehler : istFaellig), zeigeSammlung); break;
-    case 'ls-lesen': PdfLeser.oeffne(Number(d.seite)); break;
+    case 'ls-lesen': PdfLeser.oeffne(Number(d.seite), d.suchen); break;
     case 'pdf-zu': PdfLeser.zu(); break;
     case 'pdf-blaettern': PdfLeser.blaettern(Number(d.um)); break;
+    case 'pdf-springe': PdfLeser.springe(Number(d.nr)); break;
+    case 'pdf-treffer': PdfLeser.weiter(Number(d.um)); break;
+    case 'pdf-liste': PdfLeser.liste(); break;
     case 'pdf-gross': PdfLeser.groesse(); break;
     case 'ls-zusammen':
       b.disabled = true; b.textContent = 'Wird erstellt …';
